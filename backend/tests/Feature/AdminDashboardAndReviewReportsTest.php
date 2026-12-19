@@ -37,7 +37,7 @@ class AdminDashboardAndReviewReportsTest extends TestCase
             'status' => 'completed',
         ]);
 
-        $this->getJson('/api/v1/admin/dashboard-summary')->assertForbidden();
+        $this->getJson('/api/v1/admin/dashboard-summary')->assertUnauthorized();
 
         $this->actingAs($admin, 'admin')
             ->getJson('/api/v1/admin/dashboard-summary')

@@ -287,6 +287,14 @@
   background: #ebce91;
   border-radius: 2px;
 }
+.learning .guitar-board-scroll { max-width:100%; overflow-x:auto; padding:8px 0 12px; overscroll-behavior-inline:contain; }
+.learning .guitar-fretboard { display:grid; min-width:760px; gap:5px; direction:ltr; }
+.learning .guitar-string-row { display:grid; grid-template-columns:110px repeat(13,minmax(38px,1fr)); align-items:center; gap:3px; min-height:42px; }
+.learning .guitar-string-row strong { direction:rtl; text-align:start; color:inherit; font-size:12px; }
+.learning .guitar-fret { min-height:34px; padding:3px; border:1px solid #607568; border-radius:7px; background:#31463b; color:white; font-size:12px; cursor:pointer; touch-action:manipulation; }
+.learning .guitar-fret:hover,.learning .guitar-fret:focus-visible { outline:2px solid #dffb65; outline-offset:1px; }
+.learning .guitar-fret.is-chord-tone { border-color:#dffb65; background:#dffb65; color:#18211c; font-weight:800; }
+.learning .guitar-last-note { margin:8px 0; color:#dffb65; }
 .learning .pads button {
   flex-direction: column;
   padding: 20px 6px;

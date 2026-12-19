@@ -100,6 +100,27 @@
 .student-practice-tabs button { min-height:42px; border:1px solid var(--wattar-line); border-radius:24px; padding:8px 18px; color:var(--wattar-text); background:var(--wattar-panel); font:inherit; cursor:pointer; }
 .student-practice-tabs button.active { border-color:var(--wattar-text); background:var(--wattar-lime); font-weight:700; }
 .student-practice-note { margin:0; font-size:12px; }
+.student-practice-page .instrument { min-width:0; margin:14px 0 0; padding:16px; border:1px solid var(--wattar-line); border-radius:14px; background:var(--wattar-bg); }
+.student-practice-page .instrument .tools { display:flex; align-items:center; flex-wrap:wrap; gap:12px 18px; margin-bottom:16px; }
+.student-practice-page .instrument .tools label { display:flex; align-items:center; gap:8px; }
+.student-practice-page .instrument select,.student-practice-page .instrument .tools button { min-height:40px; max-width:100%; padding:7px 10px; border:1px solid var(--wattar-line); border-radius:9px; background:var(--wattar-panel); color:var(--wattar-text); font:inherit; }
+.student-practice-page .instrument .tools button { cursor:pointer; }
+.student-practice-page .instrument .tools input[type="range"] { width:110px; accent-color:var(--wattar-green); }
+.student-practice-page .instrument .keys { width:100%; overflow-x:auto; padding:4px 0 10px; }
+.student-practice-page .instrument .ReactPiano__Keyboard { min-width:480px; height:190px; }
+.student-practice-page .instrument small { display:block; margin-top:12px; color:var(--wattar-muted); line-height:1.6; }
+.student-practice-page .guitar-board-scroll { max-width:100%; overflow-x:auto; padding:8px 0 12px; overscroll-behavior-inline:contain; }
+.student-practice-page .guitar-fretboard { display:grid; min-width:760px; gap:5px; direction:ltr; }
+.student-practice-page .guitar-string-row { display:grid; grid-template-columns:110px repeat(13,minmax(38px,1fr)); align-items:center; gap:3px; min-height:42px; }
+.student-practice-page .guitar-string-row strong { direction:rtl; text-align:start; color:var(--wattar-text); font-size:12px; }
+.student-practice-page .guitar-fret { min-height:34px; padding:3px; border:1px solid var(--wattar-line); border-radius:7px; background:var(--wattar-panel); color:var(--wattar-text); font-size:12px; cursor:pointer; touch-action:manipulation; }
+.student-practice-page .guitar-fret:hover,.student-practice-page .guitar-fret:focus-visible { outline:2px solid var(--wattar-green); outline-offset:1px; }
+.student-practice-page .guitar-fret.is-chord-tone { border-color:var(--wattar-green); background:var(--wattar-lime); font-weight:800; }
+.student-practice-page .guitar-last-note { margin:8px 0; color:var(--wattar-green); }
+.student-practice-page .pads { display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:10px; }
+.student-practice-page .pads button { display:grid; min-height:100px; place-items:center; gap:7px; border:1px solid var(--wattar-line); border-radius:12px; background:var(--wattar-panel); color:var(--wattar-text); font:inherit; cursor:pointer; touch-action:manipulation; }
+.student-practice-page .pads button b { color:var(--wattar-green); }
+.student-practice-page .pads button:active { transform:translateY(2px); background:var(--wattar-lime); }
 @media (max-width: 760px) {
   .student-header { padding: 14px 18px; gap: 12px; }
   .student-header nav { order: 3; width: 100%; gap: 16px; }
@@ -109,4 +130,7 @@
   .student-test-layout { grid-template-columns: 1fr; gap: 0; }
   .student-card { margin-block: 12px; }
   .student-login-language { position: relative; top: 0; inset-inline-end: 0; padding: 8px 14px; background: white; display: flex; justify-content: flex-end; }
+  .student-practice-page .instrument { padding:12px; }
+  .student-practice-page .instrument .ReactPiano__Keyboard { min-width:440px; }
+  .student-practice-page .guitar-string-row { grid-template-columns:100px repeat(13,38px); }
 }

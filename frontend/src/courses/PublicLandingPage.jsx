@@ -6,6 +6,7 @@ import SignOutButton from '../auth/SignOutButton'
 import HomeDiscovery from './HomeDiscovery'
 import WattarLogo from '../components/WattarLogo'
 import ThemeToggle from '../components/ThemeToggle'
+import { navigationItemsFor } from '../components/navigationItems'
 import './public-landing.css'
 
 export default function PublicLandingPage() {
@@ -16,6 +17,7 @@ export default function PublicLandingPage() {
   const features = t('features', { returnObjects: true })
   const workspaceHref = account?.role === 'admin' ? '/admin' : account?.role === 'instructor' ? '/instructor/courses' : '/student/home'
   const workspaceLabel = account?.role === 'admin' ? t('adminDashboard') : account?.role === 'instructor' ? t('manageCourses') : t('studentWorkspace')
+  const navigationItems = navigationItemsFor(account?.role, t)
 
   useEffect(() => {
     document.title = t('pageTitle')
@@ -35,14 +37,13 @@ export default function PublicLandingPage() {
       <header className="public-header">
         <WattarLogo className="public-brand" label={t('brandHome')} />
         <button className="public-menu-toggle" type="button" aria-expanded={menuOpen}
+          disabled={account === undefined}
           aria-controls="public-navigation" aria-label={menuOpen ? t('closeMenu') : t('openMenu')}
           onClick={() => setMenuOpen((open) => !open)}>
           <span aria-hidden="true">{menuOpen ? '×' : '☰'}</span><small>{t('menu')}</small>
         </button>
         <nav className={`public-navigation${menuOpen ? ' is-open' : ''}`} id="public-navigation" aria-label={t('mainNavigation')}>
-          <a href="/courses" onClick={() => setMenuOpen(false)}>{t('coursesNav')}</a>
-          <a href="#how-it-works" onClick={() => setMenuOpen(false)}>{t('howItWorksNav')}</a>
-          {account === null && <a href="/instructor/login" onClick={() => setMenuOpen(false)}>{t('instructorSignIn')}</a>}
+          {navigationItems.map((item) => <a href={item.href} key={item.href} onClick={() => setMenuOpen(false)}>{item.label}</a>)}
         </nav>
         <div className="public-account-actions">
           <ThemeToggle />

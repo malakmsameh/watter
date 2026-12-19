@@ -6,6 +6,7 @@ const shapes = {
   D: [null, null, 0, 2, 3, 2],
   A: [null, 0, 2, 2, 2, 0],
 }
+const dropDShapes = { ...shapes, D: [0, null, 0, 2, 3, 2] }
 const tuning = [40, 45, 50, 55, 59, 64]
 const pitches = 'C C♯ D D♯ E F F♯ G G♯ A A♯ B'.split(' ')
 const drums = ['Kick', 'Snare L', 'Snare R', 'Hi-hat', 'Tom']
@@ -62,14 +63,20 @@ export default function PracticeKit({ instrument }) {
   const { t } = useTranslation()
   const guitar = instrument === 'guitar'
   const [shape, setShape] = useState('Open')
+  const [tuningName, setTuningName] = useState('standard')
   const [mode, setMode] = useState('Pick')
   const [error, setError] = useState('')
+  const [lastPlayed, setLastPlayed] = useState('')
   const context = useRef(null)
   const keys = guitar ? '123456' : 'asdfg'
-  const notes = shapes[shape].map((f, i) => (f === null ? null : tuning[i] + f))
+  const fretShapes = tuningName === 'dropD' ? dropDShapes : shapes
+  const tuningNotes = tuningName === 'dropD' ? [38, ...tuning.slice(1)] : tuning
+  const notes = fretShapes[shape].map((f, i) => (f === null ? null : tuningNotes[i] + f))
   function play(i) {
     try {
-      const ctx = (context.current ??= new AudioContext())
+      const Audio = window.AudioContext || window.webkitAudioContext
+      if (!Audio) throw new Error('Audio is unavailable')
+      const ctx = (context.current ??= new Audio())
       if (ctx.state === 'suspended')
         ctx.resume().catch(() => setError(t('practice.allowAudio')))
       if (!guitar) {
@@ -89,6 +96,19 @@ export default function PracticeKit({ instrument }) {
       setError(t('practice.audioUnavailable'))
     }
   }
+  function playFret(stringIndex, fret) {
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext
+      if (!Audio) throw new Error('Audio is unavailable')
+      const ctx = (context.current ??= new Audio())
+      if (ctx.state === 'suspended') ctx.resume().catch(() => setError(t('practice.allowAudio')))
+      const midi = tuningNotes[stringIndex] + fret
+      tone(ctx, 440 * 2 ** ((midi - 69) / 12), mode)
+      setLastPlayed(`${t(`practice.string_${stringIndex}`)} · ${t(`practice.fret_${fret}`)} · ${pitches[midi % 12]}`)
+    } catch {
+      setError(t('practice.audioUnavailable'))
+    }
+  }
   useEffect(
     () => () => {
       context.current?.close()
@@ -99,6 +119,13 @@ export default function PracticeKit({ instrument }) {
     <div className="instrument">
       {guitar && (
         <div className="tools">
+          <label>
+            {t('practice.tuning')}
+            <select value={tuningName} onChange={(e) => setTuningName(e.target.value)}>
+              <option value="standard">{t('practice.tuning_standard')}</option>
+              <option value="dropD">{t('practice.tuning_drop_d')}</option>
+            </select>
+          </label>
           <label>
             {t('practice.chord')}
             <select value={shape} onChange={(e) => setShape(e.target.value)}>
@@ -118,33 +145,40 @@ export default function PracticeKit({ instrument }) {
           <button onClick={() => play(-1)}>{t('practice.strum')} ↓</button>
         </div>
       )}
-      <div className={guitar ? 'strings' : 'pads'}>
-        {[...keys].map((key, i) => {
-          const index = guitar ? 5 - i : i
-          const note = notes[index]
-          return (
-            <button
-              key={key}
-              data-sound={key}
-              disabled={guitar && note === null}
-              onPointerDown={(e) => {
-                if (e.button === 0) play(index)
-              }}
-              onClick={(e) => {
-                if (e.detail === 0) play(index)
-              }}
-            >
-              <b>{key.toUpperCase()}</b>
-              {guitar ? (
-                <>
-                  <span style={{ height: 1 + index * 0.65 }} />
-                  {note === null ? t('practice.muted') : pitches[note % 12]}
-                </>
-              ) : t(`practice.drum_${i}`)}
-            </button>
-          )
-        })}
-      </div>
+      {guitar ? (
+        <div className="guitar-board-scroll" role="region" aria-label={t('practice.fretboard')} tabIndex={0}>
+          <div className="guitar-fretboard">
+            {[5, 4, 3, 2, 1, 0].map((stringIndex) => (
+              <div className="guitar-string-row" key={stringIndex}>
+                <strong>{t(`practice.string_${stringIndex}`)}</strong>
+                {Array.from({ length: 13 }, (_, fret) => {
+                  const midi = tuningNotes[stringIndex] + fret
+                  const isChordTone = notes[stringIndex] === midi
+                  return <button
+                    key={fret}
+                    type="button"
+                    className={isChordTone ? 'guitar-fret is-chord-tone' : 'guitar-fret'}
+                    data-sound={isChordTone ? keys[5 - stringIndex] : undefined}
+                    aria-label={`${t(`practice.string_${stringIndex}`)}, ${t(`practice.fret_${fret}`)}, ${pitches[midi % 12]}`}
+                    aria-pressed={isChordTone}
+                    onPointerDown={(event) => { if (event.button === 0) playFret(stringIndex, fret) }}
+                    onClick={(event) => { if (event.detail === 0) playFret(stringIndex, fret) }}
+                  >
+                    {fret === 0 ? pitches[midi % 12] : fret}
+                  </button>
+                })}
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="pads">
+          {[...keys].map((key, i) => <button key={key} data-sound={key} onPointerDown={(e) => { if (e.button === 0) play(i) }} onClick={(e) => { if (e.detail === 0) play(i) }}>
+            <b>{key.toUpperCase()}</b>{t(`practice.drum_${i}`)}
+          </button>)}
+        </div>
+      )}
+      {guitar && lastPlayed && <p className="guitar-last-note" role="status">{t('practice.lastNote')}: <strong>{lastPlayed}</strong></p>}
       <small>
         {guitar ? t('practice.guitarKeys') : t('practice.drumKeys')}
       </small>

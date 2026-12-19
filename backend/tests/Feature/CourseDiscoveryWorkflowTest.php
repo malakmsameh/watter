@@ -23,8 +23,9 @@ class CourseDiscoveryWorkflowTest extends TestCase
     {
         $this->postJson('/api/v1/courses', [])->assertUnauthorized();
         $this->getJson('/api/v1/courses/recommended')->assertUnauthorized();
-        $this->getJson('/api/v1/courses/1/my-review')->assertUnauthorized();
-        $this->postJson('/api/v1/courses/1/reviews', [])->assertUnauthorized();
+        $course = Course::factory()->create();
+        $this->getJson("/api/v1/courses/{$course->id}/my-review")->assertUnauthorized();
+        $this->postJson("/api/v1/courses/{$course->id}/reviews", [])->assertUnauthorized();
     }
 
     public function test_instructor_can_unpublish_archive_and_delete_a_course_without_enrollments(): void
@@ -131,9 +132,9 @@ class CourseDiscoveryWorkflowTest extends TestCase
         $course = Course::factory()->create([
             'instructor_id' => $instructor->id,
             'category_id' => $category->id,
-            'title' => 'Oud Basics', 'title_ar' => 'أساسيات العود', 'title_en' => 'Oud Basics',
-            'description' => 'Beginner oud course.', 'description_ar' => 'دورة عود للمبتدئين.',
-            'description_en' => 'Beginner oud course.', 'source_locale' => 'en',
+            'title' => 'أساسيات العود', 'title_ar' => 'أساسيات العود', 'title_en' => 'Oud Basics',
+            'description' => 'دورة عود للمبتدئين.', 'description_ar' => 'دورة عود للمبتدئين.',
+            'description_en' => 'Beginner oud course.', 'source_locale' => 'ar',
             'translation_status' => 'approved', 'status' => 'published', 'is_featured' => true, 'level' => 'beginner', 'price' => 10,
         ]);
         Enrollment::factory()->create([
@@ -190,7 +191,7 @@ class CourseDiscoveryWorkflowTest extends TestCase
 
         $lesson = $this->actingAs($instructor, 'instructor')
             ->postJson("/api/v1/courses/{$course->id}/lessons", [
-                'title' => 'First lesson', 'order' => 1, 'status' => 'draft',
+                'title' => 'الدرس الأول', 'order' => 1, 'status' => 'draft',
             ])->assertCreated()->json('data');
 
         $this->patchJson("/api/v1/lessons/{$lesson['id']}", ['status' => 'published'])
@@ -209,12 +210,12 @@ class CourseDiscoveryWorkflowTest extends TestCase
         $this->actingAs($instructor, 'instructor')
             ->postJson('/api/v1/courses', [
                 'category_id' => $category->id,
-                'title' => 'Piano basics',
-                'description' => 'A beginner piano course.',
+                'title' => 'أساسيات البيانو',
+                'description' => 'دورة بيانو للمبتدئين.',
                 'price' => 0,
                 'currency' => 'JOD',
                 'level' => 'beginner',
-                'content_locale' => 'en',
+                'content_locale' => 'ar',
                 'status' => 'published',
             ])
             ->assertUnprocessable()
@@ -223,20 +224,20 @@ class CourseDiscoveryWorkflowTest extends TestCase
         $this->actingAs($instructor, 'instructor')
             ->postJson('/api/v1/courses', [
                 'category_id' => $category->id,
-                'title' => 'Piano basics',
-                'description' => 'A beginner piano course.',
+                'title' => 'أساسيات البيانو',
+                'description' => 'دورة بيانو للمبتدئين.',
                 'price' => 0,
                 'currency' => 'JOD',
                 'level' => 'beginner',
-                'content_locale' => 'en',
+                'content_locale' => 'ar',
             ])
             ->assertCreated()
             ->assertJsonPath('data.status', 'draft');
 
         $this->assertDatabaseHas('courses', [
             'instructor_id' => $instructor->id,
-            'source_locale' => 'en',
-            'title_en' => 'Piano basics',
+            'source_locale' => 'ar',
+            'title_ar' => 'أساسيات البيانو',
             'status' => 'draft',
         ]);
     }
@@ -247,9 +248,11 @@ class CourseDiscoveryWorkflowTest extends TestCase
         $course = Course::factory()->create([
             'instructor_id' => $instructor->id,
             'status' => 'draft',
-            'source_locale' => 'en',
-            'title' => 'Piano basics',
-            'description' => 'Learn piano.',
+            'source_locale' => 'ar',
+            'title' => 'أساسيات البيانو',
+            'description' => 'تعلّم البيانو.',
+            'title_ar' => 'أساسيات البيانو',
+            'description_ar' => 'تعلّم البيانو.',
             'title_en' => 'Piano basics',
             'description_en' => 'Learn piano.',
             'title_ar' => 'أساسيات البيانو',
@@ -259,15 +262,15 @@ class CourseDiscoveryWorkflowTest extends TestCase
 
         $this->actingAs($instructor, 'instructor')
             ->patchJson("/api/v1/courses/{$course->id}", [
-                'title' => 'Piano basics',
-                'description' => 'Learn piano.',
-                'content_locale' => 'en',
+                'title' => 'أساسيات البيانو',
+                'description' => 'تعلّم البيانو.',
+                'content_locale' => 'ar',
                 'price' => 12,
             ])->assertOk()->assertJsonPath('data.translation_status', 'approved');
 
         $this->patchJson("/api/v1/courses/{$course->id}", [
-            'title' => 'Piano foundations',
-            'content_locale' => 'en',
+            'title' => 'أسس البيانو',
+            'content_locale' => 'ar',
         ])->assertOk()->assertJsonPath('data.translation_status', 'not_requested');
     }
 

@@ -60,7 +60,7 @@ class AiQuizGenerationTest extends TestCase
 
             return $request->url() === 'http://ollama.test/v1/chat/completions'
                 && $body['model'] === 'qwen3.5:4b'
-                && str_contains($body['messages'][1]['content'], 'Count four steady quarter notes');
+                && str_contains($body['messages'][1]['content'], 'ابدأ بالتدرّب على الأساسيات.');
         });
     }
 

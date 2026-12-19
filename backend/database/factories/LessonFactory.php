@@ -13,12 +13,17 @@ class LessonFactory extends Factory
     {
         return [
             'course_id' => Course::factory(),
-            'title' => fake()->sentence(5),
-            'description' => fake()->paragraph(),
-            'content' => fake()->paragraphs(3, true),
+            'title' => 'الدرس الأول',
+            'title_ar' => 'الدرس الأول',
+            'description' => 'تعلّم المهارة الموسيقية خطوة بخطوة.',
+            'description_ar' => 'تعلّم المهارة الموسيقية خطوة بخطوة.',
+            'content' => 'ابدأ بالتدرّب على الأساسيات.',
+            'content_ar' => 'ابدأ بالتدرّب على الأساسيات.',
+            'source_locale' => 'ar',
             'order' => 1,
             'duration' => fake()->numberBetween(300, 3600),
-            'learning_objectives' => [fake()->sentence(), fake()->sentence()],
+            'learning_objectives' => ['التعرّف إلى النغمات', 'التدرّب على الإيقاع'],
+            'learning_objectives_ar' => ['التعرّف إلى النغمات', 'التدرّب على الإيقاع'],
             'status' => 'draft',
         ];
     }

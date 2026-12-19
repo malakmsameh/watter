@@ -456,7 +456,7 @@
 .admin-rating small { color: var(--dash-muted); font-size: 10px; }
 .admin-reason-input { width: 170px; min-height: 48px; border: 1px solid var(--ws-line); border-radius: 7px; padding: 7px; color: var(--ws-ink); background: var(--ws-paper); font: inherit; font-size: 10px; resize: vertical; }
 .admin-reason-input:focus { border-color: var(--ws-green); outline: 2px solid color-mix(in srgb, var(--ws-green) 25%, transparent); }
-.workspace-shell.admin-dashboard-shell .admin-overview-table-wrap { max-width: 100%; }
+.workspace-shell.admin-dashboard-shell .admin-overview-table-wrap { width: 100%; max-width: 100%; min-width: 0; }
 
 @media (max-width: 760px) {
   .admin-resource-actions { min-width: 200px; }

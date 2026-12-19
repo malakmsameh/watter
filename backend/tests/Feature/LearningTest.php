@@ -23,7 +23,7 @@ class LearningTest extends TestCase
         foreach ([30, 10, 20, 25, 1] as $order) {
             $lessons[$order] = Lesson::factory()->create([
                 'course_id' => $course->id, 'order' => $order,
-                'status' => $order === 1 ? 'draft' : 'published', 'content' => "private-$order",
+                'status' => $order === 1 ? 'draft' : 'published', 'content' => "private-$order", 'content_ar' => "private-$order",
             ]);
         }
         $base = "/api/v1/courses/$course->id";
@@ -78,7 +78,7 @@ class LearningTest extends TestCase
         $url = "/api/v1/courses/$course->id/lessons";
         $this->actingAs($owner, 'instructor');
         foreach ([1, 2, 3, 4] as $order) {
-            $id = $this->postJson($url, ['order' => $order, 'title' => "Lesson $order",
+            $id = $this->postJson($url, ['order' => $order, 'title' => "الدرس $order",
                 'content_type' => 'piano', 'status' => 'published'])->assertCreated()->json('data.id');
         }
         $lesson = "/api/v1/lessons/$id";

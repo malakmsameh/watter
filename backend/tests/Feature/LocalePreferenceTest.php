@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Admin;
-use App\Models\Instructor;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -13,7 +11,7 @@ class LocalePreferenceTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_a_new_visitor_defaults_to_arabic_and_can_switch_before_login(): void
+    public function test_a_new_visitor_uses_arabic_and_cannot_switch_to_english(): void
     {
         $this->getJson('/api/preferences/locale')
             ->assertOk()
@@ -22,67 +20,53 @@ class LocalePreferenceTest extends TestCase
 
         $this->getJson('/api/preferences/locale', ['X-Locale' => 'en'])
             ->assertOk()
-            ->assertJson(['locale' => 'en', 'authenticated' => false])
-            ->assertHeader('Content-Language', 'en');
+            ->assertJson(['locale' => 'ar', 'authenticated' => false])
+            ->assertHeader('Content-Language', 'ar');
 
         $this->putJson('/api/preferences/locale', ['locale' => 'en'])
-            ->assertOk()
-            ->assertJson(['locale' => 'en', 'authenticated' => false])
-            ->assertHeader('Content-Language', 'en');
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('locale');
 
         $this->getJson('/api/preferences/locale')
             ->assertOk()
-            ->assertJson(['locale' => 'en', 'authenticated' => false]);
+            ->assertJson(['locale' => 'ar', 'authenticated' => false]);
     }
 
-    public function test_authenticated_account_locale_is_restored_and_updated_for_each_guard(): void
+    public function test_authenticated_accounts_remain_in_arabic(): void
     {
-        $accounts = [
-            ['admin', Admin::factory()->create(['preferred_locale' => 'en'])],
-            ['instructor', Instructor::factory()->create(['preferred_locale' => 'en'])],
-            ['web', User::factory()->create(['preferred_locale' => 'en'])],
-        ];
+        $account = User::factory()->create(['preferred_locale' => 'ar']);
+        $this->actingAs($account, 'web')
+            ->getJson('/api/preferences/locale')
+            ->assertOk()
+            ->assertJson(['locale' => 'ar', 'authenticated' => true])
+            ->assertHeader('Content-Language', 'ar');
 
-        foreach ($accounts as [$guard, $account]) {
-            foreach (['admin', 'instructor', 'web'] as $candidateGuard) {
-                Auth::guard($candidateGuard)->logout();
-            }
+        $this->putJson('/api/preferences/locale', ['locale' => 'ar'])
+            ->assertOk()
+            ->assertJson(['locale' => 'ar', 'authenticated' => true]);
 
-            $this->actingAs($account, $guard)
-                ->getJson('/api/preferences/locale')
-                ->assertOk()
-                ->assertJson(['locale' => 'en', 'authenticated' => true])
-                ->assertHeader('Content-Language', 'en');
+        $this->putJson('/api/preferences/locale', ['locale' => 'en'])
+            ->assertUnprocessable()->assertJsonValidationErrors('locale');
 
-            $this->putJson('/api/preferences/locale', ['locale' => 'ar'])
-                ->assertOk()
-                ->assertJson(['locale' => 'ar', 'authenticated' => true])
-                ->assertHeader('Content-Language', 'ar');
-
-            $this->assertDatabaseHas($account->getTable(), [
-                'id' => $account->id,
-                'preferred_locale' => 'ar',
-                'name' => $account->name,
-            ]);
-        }
+        $this->assertDatabaseHas('users', ['id' => $account->id, 'preferred_locale' => 'ar']);
     }
 
     public function test_guest_keeps_selected_locale_after_account_logout(): void
     {
-        $user = User::factory()->create(['preferred_locale' => 'en']);
+        $user = User::factory()->create(['preferred_locale' => 'ar']);
 
         $this->actingAs($user, 'web')
             ->getJson('/api/preferences/locale')
-            ->assertJson(['locale' => 'en', 'authenticated' => true]);
+            ->assertJson(['locale' => 'ar', 'authenticated' => true]);
 
-        $this->putJson('/api/preferences/locale', ['locale' => 'en'])
-            ->assertJson(['locale' => 'en', 'authenticated' => true]);
+        $this->putJson('/api/preferences/locale', ['locale' => 'ar'])
+            ->assertJson(['locale' => 'ar', 'authenticated' => true]);
 
         auth()->guard('web')->logout();
 
         $this->getJson('/api/preferences/locale')
             ->assertOk()
-            ->assertJson(['locale' => 'en', 'authenticated' => false]);
+            ->assertJson(['locale' => 'ar', 'authenticated' => false]);
     }
 
     public function test_invalid_locale_is_rejected(): void
