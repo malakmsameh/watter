@@ -5,9 +5,11 @@ import { fetchCurrentAccount } from '../auth/authSlice'
 export const initializeApplication = createAsyncThunk(
   'ui/initializeApplication',
   async (_, { dispatch, rejectWithValue }) => {
-    await dispatch(fetchCurrentAccount())
     try {
-      const preference = await apiRequest('/api/preferences/locale')
+      const [, preference] = await Promise.all([
+        dispatch(fetchCurrentAccount()),
+        apiRequest('/api/preferences/locale'),
+      ])
       return preference.authenticated && ['ar', 'en'].includes(preference.locale)
         ? preference.locale
         : 'ar'

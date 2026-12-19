@@ -9,8 +9,6 @@ import './public-landing.css'
 export default function PublicLandingPage() {
   const { t, i18n } = useTranslation()
   const { isAuthenticated, accountType, account } = useSelector((state) => state.auth)
-  const locale = useSelector((state) => state.ui.locale)
-  const features = t('features', { returnObjects: true })
   const courseHref = isAuthenticated && accountType === 'student' ? '/courses' : '/login?returnTo=courses'
   const accountHref = isAuthenticated
     ? accountType === 'admin' ? '/admin' : accountType === 'instructor' ? '/instructor' : '/profile'
@@ -18,7 +16,7 @@ export default function PublicLandingPage() {
 
   useEffect(() => {
     document.title = t('pageTitle')
-  }, [locale, t])
+  }, [t])
 
   return (
     <main className="public-landing">
@@ -30,9 +28,18 @@ export default function PublicLandingPage() {
         </a>
         <nav className="public-navigation" aria-label={t('mainNavigation')}>
           <a href={courseHref}>{t('coursesNav')}</a>
-          <a href="#how-it-works">{t('howItWorksNav')}</a>
+          <a href={isAuthenticated && accountType === 'student' ? '/student/home' : '/student/login'}>{t('studentSpaceNav')}</a>
           <a href="/register/instructor">{t('teachOnWattar')}</a>
         </nav>
+        <details className="public-mobile-nav">
+          <summary aria-label={t('menu')}>☰ <span>{t('menu')}</span></summary>
+          <nav aria-label={t('mainNavigation')}>
+            <a href={courseHref}>{t('coursesNav')}</a>
+            <a href={isAuthenticated && accountType === 'student' ? '/student/home' : '/student/login'}>{t('studentSpaceNav')}</a>
+            <a href="/register/instructor">{t('teachOnWattar')}</a>
+            {!isAuthenticated && <a href="/register">{t('createAccount')}</a>}
+          </nav>
+        </details>
         <div className="public-account-actions">
           <CourseLanguageSwitch />
           <a className="public-sign-in" href={accountHref}>{isAuthenticated ? account?.name || t('myProfile') : t('student.signIn')}</a>
@@ -48,7 +55,7 @@ export default function PublicLandingPage() {
             <p className="public-hero-description">{t('heroDescription')}</p>
             <div className="public-hero-actions">
               <StudentCoursesLink />
-              <a className="public-secondary-link" href="/register">{t('createAccount')}</a>
+              <a className="public-secondary-link" href="#courses">{t('coursesNav')}</a>
             </div>
           </div>
           <div className="public-hero-art" role="img" aria-label={t('musicIllustration')}>
@@ -70,20 +77,11 @@ export default function PublicLandingPage() {
           <HomeDiscovery />
         </section>
 
-        <section className="public-feature-section" id="how-it-works" aria-label={t('featuresLabel')}>
-          {features.map((feature, index) => (
-            <article className="public-feature-card" key={feature.title}>
-              <span>{new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false }).format(index + 1)}</span>
-              <h3>{feature.title}</h3>
-              <p>{feature.description}</p>
-            </article>
-          ))}
-        </section>
-
         <footer className="public-footer">
-          <strong>{t('footerBrand')}</strong>
-          <span>{t('footerMessage')}</span>
+          <div><strong>WATTAR</strong><span>{t('footerMessage')}</span></div>
           <nav className="public-footer-links" aria-label={t('account')}>
+            <a href="/courses">{t('coursesNav')}</a>
+            <a href="/student/home">{t('studentSpaceNav')}</a>
             <a href="/instructor/login">{t('instructorSignIn')}</a>
             <a href="/admin/login">{t('adminSignIn')}</a>
           </nav>

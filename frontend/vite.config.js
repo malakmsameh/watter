@@ -6,6 +6,7 @@ export default defineConfig(({ mode }) => {
     ...loadEnv(mode, '../backend', 'VITE_'),
     ...loadEnv(mode, '.', 'VITE_'),
   }
+  const backend = env.VITE_BACKEND_URL || 'http://127.0.0.1:8001'
 
   return {
     devtools: {
@@ -15,11 +16,11 @@ export default defineConfig(({ mode }) => {
     server: {
       proxy: {
         '/api': {
-          target: env.VITE_BACKEND_URL || 'http://127.0.0.1:8000',
+          target: backend,
           changeOrigin: true,
         },
         '/broadcasting': {
-          target: env.VITE_BACKEND_URL || 'http://127.0.0.1:8000',
+          target: backend,
           changeOrigin: true,
         },
       },

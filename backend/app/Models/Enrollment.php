@@ -69,7 +69,7 @@ class Enrollment extends Model
         return $this->hasOne(Certificate::class);
     }
 
-    // Only published lessons and quizzes are required for a certificate.
+    // A certificate requires all published lessons, but not quiz grades.
     public function meetsCertificateRequirements(): bool
     {
         if (! in_array($this->status, ['active', 'completed'], true)
@@ -85,22 +85,6 @@ class Enrollment extends Model
         if ($lessonIds->isEmpty() || $this->progress()->whereIn('lesson_id', $lessonIds)
             ->where('is_completed', true)->count() !== $lessonIds->count()) {
             return false;
-        }
-
-        $quizzes = Quiz::whereIn('lesson_id', $lessonIds)->where('status', 'published')->get();
-        foreach ($quizzes as $quiz) {
-            $passed = false;
-            $attempts = $quiz->attempts()->where('user_id', $this->user_id)
-                ->where('status', 'graded')->whereNotNull('score')->whereNotNull('submitted_at')->get();
-            foreach ($attempts as $attempt) {
-                if ($attempt->summary()['passed'] === true) {
-                    $passed = true;
-                    break;
-                }
-            }
-            if (! $passed) {
-                return false;
-            }
         }
 
         return true;

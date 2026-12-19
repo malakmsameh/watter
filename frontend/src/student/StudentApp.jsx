@@ -11,7 +11,6 @@ import QuizResults from './pages/QuizResults'
 import StudentMeetings from './pages/StudentMeetings'
 import PaymentsPage from '../payments/PaymentsPage'
 import MyCertificatesPage from '../certificates/pages/MyCertificatesPage'
-import StudentProfilePage from './pages/StudentProfilePage'
 import StudentCoursesPage from './pages/StudentCoursesPage'
 import './student.css'
 
@@ -64,7 +63,6 @@ export default function StudentApp() {
   if (section === 'meetings') page = <StudentMeetings />
   if (section === 'payments') page = <PaymentsPage paymentId={id} />
   if (section === 'certificates') page = <MyCertificatesPage studentId={account?.id} />
-  if (section === 'profile') page = <StudentProfilePage />
 
   return renderStudentCourseLayout(page, layoutData)
 }

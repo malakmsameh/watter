@@ -19,9 +19,8 @@ export default function StudentCoursesPage() {
 
   return <section className="my-courses-page">
     <header className="my-courses-heading">
-      <p className="eyebrow">{t('studentWorkspace')}</p>
-      <h1>{t('myCourses')}</h1>
-      <p>{t('myCoursesDescription')}</p>
+      <div><p className="eyebrow">{t('studentWorkspace')}</p><h1>{t('myCourses')}</h1><p>{t('myCoursesDescription')}</p></div>
+      <a className="secondary-link" href="/courses">{t('exploreCourses')} ↗</a>
     </header>
     {error && <p className="my-courses-message error" role="alert">{error}</p>}
     {!error && !courses && <p role="status">{t('student.loading')}</p>}
@@ -40,10 +39,9 @@ export default function StudentCoursesPage() {
             ? <img className="my-course-art" src={course.thumbnail} alt="" />
             : <div className="my-course-art my-course-art-placeholder" aria-hidden="true">♫</div>}
           <div className="my-course-body">
-            <span className={`my-course-status status-${enrollment.status}`}>{t(`status_${enrollment.status}`, { defaultValue: enrollment.status })}</span>
+            <div className="my-course-meta"><span className={`my-course-status status-${enrollment.status}`}>{t(`status_${enrollment.status}`, { defaultValue: enrollment.status })}</span>{enrollment.enrolled_at && <small>{new Date(enrollment.enrolled_at).toLocaleDateString(i18n.resolvedLanguage)}</small>}</div>
             <h2>{course.title || t('course')}</h2>
             <p className="my-course-instructor">{t('instructor')}: {course.instructor?.name || '—'}</p>
-            {enrollment.enrolled_at && <small>{new Date(enrollment.enrolled_at).toLocaleDateString(i18n.resolvedLanguage)}</small>}
             <a className="primary-link" href={coursePath}>{t('continueLearning')}</a>
           </div>
         </article>

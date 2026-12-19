@@ -32,7 +32,7 @@ export default function CourseChat() {
 
   return (
     <>
-      <button className="course-chat-button" type="button" onClick={() => void openChat()}>{t('messageInstructor')}</button>
+      <button className="course-chat-button" type="button" onClick={() => void openChat()}>☏ {t('contactInstructor')}</button>
       {open && <div className="course-chat-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setOpen(false); dispatch(setActiveConversation(null)) } }}>
         <section className="course-chat-dialog" role="dialog" aria-modal="true" aria-labelledby="course-chat-title">
           <div className="course-chat-dialog-heading">

@@ -128,6 +128,7 @@ Quiz managers are active admins or active, approved instructors owning the lesso
 | Method | URL | Role | Body/query | Successful data | Additional errors |
 |---|---|---|---|---|---|
 | GET | `/api/v1/lessons/{lesson}/quizzes` | Manager or eligible student | Instructor: `per_page` (1–100, default 10), `page` (min 1) | Paginated quizzes for instructor; array for student/admin; `questions_count` included | 422 |
+| GET | `/api/v1/student/quizzes` | Published quizzes in the student's enrolled courses | Authenticated student | Optional `per_page,page` | Paginated quizzes with `questions_count` | 401,422 |
 | POST | `/api/v1/lessons/{lesson}/quizzes` | Manager | Quiz create fields below | 201 quiz | 422 |
 | POST | `/api/v1/lessons/{lesson}/quizzes/ai/generate` | Active, approved instructor owning the lesson course | `scope`, optional `lesson_ids`, optional `title`, `question_count` (1–15), `difficulty` (`easy,medium,hard`), `question_types[]`, `locale` (`ar,en`), optional `instructions` (max 1000) | Unpersisted `preview` plus `requires_instructor_review:true` | 401,403,422,502,429 |
 | POST | `/api/v1/lessons/{lesson}/quizzes/ai/save` | Active, approved instructor owning the target lesson course | Reviewed `title`, `description`, optional `passing_score` and `time_limit`, plus `questions[]` with text, type, difficulty, marks, explanation and answer options | 201 AI-marked quiz saved as `draft` | 401,403,422 |
@@ -240,10 +241,9 @@ Conversations are unique per student and course. Active or completed enrollments
 | GET | `/api/v1/certificates/{certificate}` | Private certificate details | Student owner or admin | Path ID | Certificate | 401,403,404 |
 | GET | `/api/v1/certificates/{certificate}/document` | View or download printable HTML certificate | Student owner or admin | Optional `lang=ar/en`, `download=1` | HTML document | 401,403,404 |
 | GET | `/api/v1/instructors/{instructor}/certificates` | Course certificate records | Approved instructor owner or admin | Path ID | Certificate array | 401,403,404 |
-| POST | `/api/v1/certificates` | Issue an eligible certificate | Approved course owner instructor | `{"enrollment_id":1}` | 201 new certificate or 200 existing certificate | 401,403,404,422 |
 | GET | `/api/v1/certificates/verify/{certificateNumber}` | Verify authenticity | Public (rate limited) | Unique certificate number | `valid`, certificate number, course title, completion and issue dates | 404,429 |
 
-Certificates are issued manually by the approved instructor who owns the course. Lesson or quiz completion only updates enrollment completion. An active or completed enrollment must have completed every published lesson (at least one) and passed every published quiz belonging to a published lesson, using a graded attempt and the existing quiz passing rule. Paid enrollments must have a verified completed payment; active zero-price enrollments do not need a payment. Draft or archived content is not required. An existing certificate is returned unchanged on retry. The unique enrollment constraint and transaction prevent duplicates. The document is rendered privately from stored records; no public storage file URL is returned. Public verification never returns student identity or the private document.
+Certificates are issued automatically when the student completes every published lesson (at least one). Quiz grades do not affect certificate eligibility. Paid enrollments still require a verified completed payment; active zero-price enrollments do not need a payment. Draft or archived lessons are not required. The student certificate list also issues missing certificates for eligible legacy enrollments. The unique enrollment constraint and transaction prevent duplicates. The document is rendered privately from stored records; no public storage file URL is returned. Public verification never returns student identity or the private document.
 
 ## Common response and error behavior
 

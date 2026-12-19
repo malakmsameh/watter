@@ -49,7 +49,7 @@ export default function AccountLoginPage() {
 
       window.location.assign(nextPath)
     } catch (requestError) {
-      setError(t(instructor ? 'instructorSignInError' : 'studentSignInError'))
+      setError(typeof requestError === 'string' ? requestError : requestError?.message || t(instructor ? 'instructorSignInError' : 'studentSignInError'))
     } finally {
       setIsSubmitting(false)
     }

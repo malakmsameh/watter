@@ -203,8 +203,10 @@ class EnrollmentController extends Controller
         }
         $progress->save();
 
-        // A lesson can be the last outstanding requirement for the certificate.
-        $enrollment->markCompletedIfEligible();
+        // The final completed lesson issues the certificate once.
+        if ($progress->is_completed) {
+            $enrollment->issueCertificate();
+        }
 
         return ApiResponse::success($progress->fresh(), 'Lesson progress updated successfully.');
     }

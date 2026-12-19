@@ -31,7 +31,7 @@ export default function MyCertificatesPage() {
   if (failed) {
     content = <div className="student-error" role="alert"><p>{t('cert.listError')}</p><button className="student-button" onClick={() => window.location.reload()}>{t('tryAgain')}</button></div>
   } else if (certificates?.length) {
-    content = <div className="student-grid">{certificates.map(certificate => renderCertificateCard(certificate, t, i18n.resolvedLanguage))}</div>
+    content = <><p className="student-card" role="status">{t('cert.congratulations')}</p><div className="student-grid">{certificates.map(certificate => renderCertificateCard(certificate, t, i18n.resolvedLanguage))}</div></>
   } else if (certificates) {
     content = <p className="student-card">{t('cert.empty')}</p>
   }
