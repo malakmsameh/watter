@@ -139,7 +139,7 @@ export default function CourseManagement() {
                   <div>
                     <strong>{lesson.title}</strong>
                     <span>{lesson.video_url
-                      ? <a href={lesson.video_url} target="_blank" rel="noreferrer">{t('openYoutubeVideo')} ↗</a>
+                      ? <a href={lesson.video_url} target="_blank" rel="noreferrer">{t('openYoutubeVideo')}</a>
                       : t('youtubeVideoMissing')}</span>
                   </div>
                   <span className={`status-pill status-${lesson.status}`}>{t(`status_${lesson.status}`, { defaultValue: lesson.status })}</span>

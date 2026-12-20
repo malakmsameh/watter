@@ -45,6 +45,7 @@ return [
         'endpoint' => env('AI_ENDPOINT', 'http://127.0.0.1:11434/v1'),
         'model' => env('AI_MODEL', 'qwen3.5:4b'),
         'max_tokens' => (int) env('AI_MAX_TOKENS', 4000),
+        'quiz_timeout' => (int) env('AI_QUIZ_TIMEOUT', 240),
         'reasoning_effort' => env('AI_REASONING_EFFORT', 'none'),
     ],
 

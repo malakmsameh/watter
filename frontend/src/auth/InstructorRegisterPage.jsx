@@ -140,7 +140,7 @@ export default function InstructorRegisterPage() {
 
       <p>{t('instructorApprovalPending')}</p>
 
-      <a className="btn" href="/instructor/login">
+      <a className="auth-create-link" href="/instructor/login">
         {t('instructorBackToSignIn')}
       </a>
   </>, t, i18n.resolvedLanguage)

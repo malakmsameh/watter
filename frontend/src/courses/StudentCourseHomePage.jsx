@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
+import StudentStudio from './StudentStudio'
 import HomeDiscovery from './HomeDiscovery'
 import { renderStudentCourseLayout, useStudentLayoutData } from './StudentCourseLayout'
 
@@ -16,15 +17,7 @@ export default function StudentCourseHomePage() {
   if (!isAuthenticated || accountType !== 'student') return <main className="student-content" role="status">{t('student.loading')}</main>
 
   return renderStudentCourseLayout(<>
-    <header className="student-home-heading">
-      <p className="eyebrow">{t('studentWorkspace')}</p>
-      <h1>{t('studentHomeTitle', { name: account?.name || '' })}</h1>
-      <p>{t('studentHomeDescription')}</p>
-      <div className="student-home-actions">
-      <a className="secondary-link" href="/student/courses">{t('myCourses')}</a>
-      <a className="primary-link" href="/courses">{t('exploreCourses')} ↗</a>
-      </div>
-    </header>
+    <StudentStudio name={account?.name || ''} />
     <HomeDiscovery />
   </>, layoutData)
 }

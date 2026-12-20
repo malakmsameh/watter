@@ -1,0 +1,164 @@
+/* Shared student workspace. Keep nested course views on the same content edges. */
+.student-course-app {
+  --page-inset: clamp(20px, 3vw, 44px);
+  --panel-inset: clamp(16px, 2vw, 24px);
+  --section-gap: clamp(22px, 2.5vw, 32px);
+  --card-gap: clamp(14px, 1.5vw, 20px);
+}
+.student-course-app .student-course-main { height: auto; overflow: visible; }
+.student-course-app .student-course-rail {
+  height: 100dvh;
+  overflow-y: auto;
+  gap: 16px;
+  padding-block: 24px;
+}
+.student-course-app .student-rail-account { margin-top: 0; }
+.student-course-app .student-rail-intro { padding-block: 8px; }
+.student-course-app .student-course-header {
+  gap: 14px;
+  padding: 12px max(var(--page-inset), calc((100% - 1360px) / 2 + var(--page-inset)));
+}
+.student-course-header > .student-header-profile { margin-inline-end: 0; }
+.student-course-header .student-course-search { min-height: 42px; }
+#root .student-course-app .student-course-content {
+  width: min(100%, 1360px);
+  padding: var(--section-gap) var(--page-inset) clamp(40px, 5vw, 72px);
+  overflow-wrap: anywhere;
+}
+#root .student-course-content :is(.my-courses-page, .payment-history-page, .course-details-shell, .learning) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  background: transparent;
+}
+#root .student-course-content :is(.student-home-heading, .my-courses-heading, .payment-history-heading, .student-profile-heading) {
+  display: grid;
+  gap: 8px;
+  justify-content: stretch;
+  justify-items: start;
+  margin: 0 0 var(--section-gap);
+}
+#root .student-course-content .my-courses-heading:has(> a) {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+}
+.student-course-content .my-courses-heading > div { display: grid; gap: 8px; }
+#root .student-course-content :is(.student-home-heading, .my-courses-heading, .payment-history-heading, .student-profile-heading, .student-list-card, .my-course-body) p {
+  margin: 0;
+  line-height: 1.65;
+}
+#root .student-course-content h1 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  line-height: 1.3;
+  margin: 0;
+  letter-spacing: normal;
+  text-wrap: balance;
+}
+.student-course-content .student-heading-row { margin-bottom: var(--card-gap); }
+#root .student-course-content .student-home-actions { margin-top: 8px; }
+.student-course-content .home-discovery { padding: 0; gap: var(--section-gap); }
+.student-course-content .course-section-heading {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  gap: 12px;
+}
+.student-course-content :is(.course-section-heading, .instrument-section) h2 { margin: 0; line-height: 1.35; }
+.student-course-content .course-carousel { gap: var(--card-gap); padding-bottom: 10px; }
+#root .student-course-content :is(.my-course-grid, .student-grid, .student-test-layout, .course-detail-layout) { gap: var(--card-gap); }
+#root .student-course-content :is(.my-course-body, .payment-history-card, .student-card, .student-profile-form, .detail-section, .course-price-card) {
+  padding: var(--panel-inset);
+  min-width: 0;
+}
+.student-course-content :is(.student-grid, .student-test-layout) > .student-card { margin: 0; }
+.student-course-content .student-list-card > :is(h2, h3, .student-facts) { margin: 0; }
+.student-course-content .student-list-card .student-button + .student-button { margin-top: 0; }
+.student-course-content :is(.my-course-meta, .payment-history-card-heading, .course-section-actions) { flex-wrap: wrap; }
+.student-course-content .my-course-meta { width: 100%; }
+.student-course-content .course-detail-heading { margin-block: 16px var(--section-gap); }
+.student-course-content .course-detail-heading h1 { margin-block: 8px; }
+.student-course-content .learning > header { padding: 0 0 16px; gap: 12px; }
+.student-course-content .learning .layout { margin: var(--section-gap) 0 0; gap: var(--card-gap); max-width: none; }
+.student-course-content .learning article > h1 { margin-block: 8px 16px; }
+.student-course-content .learning :is(.panel, .watch) { margin-bottom: var(--card-gap); }
+.student-course-content .learning .panel { padding: var(--panel-inset); }
+.student-course-content .learning .panel > :last-child { margin-bottom: 0; }
+.student-course-content .learning .watch a {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 16px 12px;
+  color: white;
+}
+.student-course-content .learning .watch { text-align: end; }
+.student-course-content .learning .tools { gap: 12px; }
+.student-course-content .learning .practice > .tools { justify-content: space-between; }
+.student-course-content .learning .practice > .tools h2 { margin: 0; }
+.student-course-content .learning .practice > .instrument { margin-block: 16px 0; }
+.student-course-content .learning:dir(rtl) h2 { letter-spacing: normal; }
+.student-course-app :is(a, button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--wattar-green);
+  outline-offset: 3px;
+}
+@media (min-width: 851px) and (max-width: 1060px), (max-width: 760px) {
+  .student-course-content :is(.learning .layout, .course-detail-layout, .student-test-layout) { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 850px) {
+  .student-course-app { grid-template-columns: minmax(0, 1fr); }
+  .student-course-app .student-course-header { gap: 10px; }
+  .student-course-header .student-header-profile { display: none; }
+  .student-course-app .student-mobile-menu {
+    inset-inline-start: var(--page-inset);
+    max-height: 70dvh;
+    overflow-y: auto;
+    z-index: 30;
+  }
+  .student-mobile-menu a { min-height: 44px; }
+}
+@media (max-width: 600px) {
+  .student-course-app { --page-inset: 16px; --section-gap: 20px; }
+  .student-course-header .student-header-location { width: auto; flex: 1; min-width: 0; }
+  .student-course-header .student-header-location small { display: none; }
+  .student-course-header .student-course-search { order: 2; flex: 1 0 100%; justify-content: space-between; }
+  #root .student-course-content .my-courses-heading:has(> a) { grid-template-columns: 1fr; gap: 10px; }
+  .student-course-content .my-courses-heading > a { justify-self: start; }
+  .student-course-content .course-carousel { grid-auto-columns: minmax(0, 88%); }
+  .student-course-content .learning > header { flex-wrap: wrap; }
+  .student-course-content .learning .tools { gap: 10px; }
+  .student-course-content .student-actions > :is(a, button) { flex: 1 1 140px; text-align: center; }
+}
+
+
+/* Typography and wrapping inside narrow cards and instrument panels. */
+#root .student-course-content :is(.student-list-card, .payment-history-card, .my-course-body) h2 {
+  font-size: clamp(1.15rem, 1.6vw, 1.35rem);
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+.student-course-content > .student-muted { margin-block: 8px 20px; line-height: 1.65; }
+.student-course-content .student-facts > div { padding: 12px; }
+.student-course-content .student-facts dt { line-height: 1.45; }
+.student-course-content .learning .instrument .tools label {
+  gap: 8px;
+  flex-wrap: wrap;
+  overflow-wrap: normal;
+  max-width: 100%;
+}
+.student-course-content .learning .instrument .tools label select { width: auto; min-width: 66px; }
+.student-course-content .learning .audiences { margin-top: 16px; }
+.student-course-content .learning .practice { container-type: inline-size; }
+@container (max-width: 420px) {
+  .student-course-content .learning .instrument .tools { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .student-course-content .learning .instrument .tools label { justify-content: space-between; }
+  .student-course-content .learning .instrument { padding: 12px; }
+}
+@media (max-width: 600px) {
+  .student-course-content .learning > header .brand { display: none; }
+  .student-course-content .learning > header { gap: 8px; }
+  .student-course-content .learning .audiences button { flex: 1 1 auto; }
+  .student-course-content .student-list-card > .student-button { width: 100%; justify-content: center; }
+  .student-course-content .landing-course-section .course-section-actions { width: 100%; justify-content: space-between; }
+}
+
+/* Musical pitch increases from left to right in both interface languages. */
+.student-course-content .learning .keys { direction: ltr; }

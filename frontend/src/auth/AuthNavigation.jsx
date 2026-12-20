@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import ThemeSwitch from '../design/ThemeSwitch'
 import CourseLanguageSwitch from '../courses/CourseLanguageSwitch'
 import './auth-pages.css'
 
@@ -15,7 +16,7 @@ export default function AuthNavigation() {
         <a href="/">{t('home')}</a>
         <a href="/courses">{t('coursesNav')}</a>
       </nav>
-      <CourseLanguageSwitch />
+      <div className="auth-nav-controls"><ThemeSwitch floating={false} /><CourseLanguageSwitch /></div>
     </header>
   )
 }

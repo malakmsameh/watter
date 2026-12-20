@@ -1,0 +1,77 @@
+/* Shared night palette. Scoped to the selected theme so light pages stay intact. */
+.global-theme-toggle,.nav-theme-toggle {
+  display:inline-grid; place-items:center; width:40px; height:40px; flex:none;
+  border:1px solid var(--line); border-radius:50%; background:var(--card); color:var(--ink); cursor:pointer;
+}
+.global-theme-toggle { position:fixed; z-index:80; bottom:24px; inset-inline-end:24px; box-shadow:0 4px 18px #0002; }
+body:has(.nav-theme-toggle,.studio-theme,.workspace-theme-toggle) > #root > .global-theme-toggle { display:none; }
+:root[data-theme="dark"] {
+  color-scheme:dark;
+  --cream:#101816; --ink:#edf3e9; --muted:#b4c1b8; --green:#dffb65; --green-dark:#c6e856;
+  --terracotta:#e6c98b; --line:#35443c; --card:#1c2822; --art-bg:#293b2c;
+  --accent:#dffb65; --accent-soft:#293728; --focus:#dffb65;
+  --dash-primary:#edf3e9; --dash-secondary:#dffb65; --dash-muted:#b4c1b8; --dash-line:#35443c; --dash-card:#1c2822;
+}
+html[data-theme="dark"] body { background:var(--cream); color:var(--ink); }
+html[data-theme="dark"] #root :is(.public-landing,.catalog-shell,.student-shell,.student-profile,.learning,.wattar-login-page,.login-shell,.dashboard-app,.workspace-layout) {
+  --landing-bg:#101816; --landing-panel:#1c2822; --landing-ink:#edf3e9; --landing-muted:#b4c1b8;
+  --landing-line:#35443c; --landing-green:#dffb65; --landing-lime:#dffb65;
+  --catalog-bg:#101816; --catalog-panel:#1c2822; --catalog-ink:#edf3e9; --catalog-muted:#b4c1b8; --catalog-line:#35443c;
+  --cream:#101816; --card:#1c2822; --ink:#edf3e9; --muted:#b4c1b8; --line:#35443c; --green:#dffb65;
+  background-color:var(--cream); color:var(--ink);
+}
+html[data-theme="dark"] #root :is(.public-header,.auth-top-navigation,.nav-popover,.nav-account-panel,.public-mobile-nav nav,.nav-account-trigger,.language-switch,.catalog-filters,.catalog-empty,.catalog-card,.sp-card,.student-card,.student-timer,.detail-section,.course-price-card,.review-card,.learning .panel,.modal-panel,.workspace-card,.payment-history-card,.my-course-card,.nav-account-intro,.catalog-filter-actions) {
+  background-color:#1c2822; color:#edf3e9; border-color:#35443c;
+}
+html[data-theme="dark"] #root :is(.public-brand,.public-brand strong,.public-navigation>a,.nav-browse,.public-sign-in,.public-mobile-nav nav>a,.nav-account-panel nav>a,.nav-account-intro strong,.catalog-heading~* h2,.catalog-card h3,.sp-card h2,.learning h1,.learning h2,.course-detail-heading h1) { color:#edf3e9; }
+html[data-theme="dark"] #root :is(input:not([type=range]):not([type=checkbox]):not([type=radio]),select,textarea) { background-color:#111d17; color:#edf3e9; border-color:#46594b; }
+html[data-theme="dark"] #root :is(.student-facts>div,.student-answer,.student-question-number,.student-table th,.nav-instruments>div a,.nav-account-panel nav a:hover,.public-navigation>a:hover,.sp-preference-instruments label,.sp-chips span,.learning-contact,.catalog-toolbar button) {
+  background-color:#293728; color:#edf3e9; border-color:#46594b;
+}
+html[data-theme="dark"] #root :is(.sp-heading,.catalog-heading,.public-hero) { background-color:#dffb65; color:#17241b; }
+html[data-theme="dark"] #root :is(.public-primary-button,.primary-link,.sp-primary,.student-button.primary,.btn.primary) { background:#dffb65; color:#17241b; border-color:transparent; }
+html[data-theme="dark"] #root .public-hero .public-primary-button { background:#17241b; color:white; }
+html[data-theme="dark"] #root .public-hero .public-secondary-link { color:#17241b; border-color:#17241b66; }
+html[data-theme="dark"] #root :is(.public-hero h1,.catalog-heading h1,.sp-heading h1) { color:#17241b; }
+html[data-theme="dark"] #root :is(.public-hero-description,.public-hero .public-eyebrow,.catalog-heading p,.sp-heading p) { color:#344824; }
+html[data-theme="dark"] #root :is(.catalog-empty p,.catalog-count,.sp-card p,.nav-account-label small,.landing-course-body p,.landing-course-footer small,.landing-course-meta,.course-detail-description,.learning small) { color:#b4c1b8; }
+html[data-theme="dark"] #root .public-footer { background:#0a120e; color:#d5e0d7; }
+html[data-theme="dark"] #root :is(.record-listen,.public-register,.public-mobile-nav button) { color:#17241b; }
+html[data-theme="dark"] #root :is(.catalog-options label:has(:checked),.sp-preference-instruments label:has(:checked)) { background:#384b2b; color:#edffc7; border-color:#8ea46d; }
+html[data-theme="dark"] #root .catalog-filter-actions { border-color:#35443c; }
+html[data-theme="dark"] #root .catalog-shell .catalog-clear-button { color:#dffb65; }
+html[data-theme="dark"] #root .catalog-cover .catalog-tag { color:#17241b; }
+html[data-theme="dark"] #root .learning .instrument { background:#14221a; color:white; }
+html[data-theme="dark"] #root :is(.learning .watch a,.public-footer a) { color:#e5efdd; }
+@media(max-width:600px) {
+ .public-header .nav-theme-toggle { width:34px; height:34px; }
+ .public-header .public-account-actions { gap:6px; }
+ .global-theme-toggle { bottom:20px; inset-inline-end:16px; }
+}
+
+
+/* Navigation controls need explicit foregrounds for hover and expanded states. */
+html[data-theme="dark"] #root :is(.nav-theme-toggle,.global-theme-toggle,.nav-account-trigger,.language-switch,.public-sign-in,.nav-browse) {
+  color:#edf3e9; background:#1c2822; border-color:#46594b;
+}
+html[data-theme="dark"] #root :is(.nav-theme-toggle,.nav-account-trigger,.language-switch,.public-sign-in,.nav-browse):is(:hover,[aria-expanded="true"]) {
+  color:#edffc7; background:#30432d; border-color:#8ea46d;
+}
+html[data-theme="dark"] #root .nav-account-label strong { color:#edf3e9; }
+html[data-theme="dark"] #root .public-navigation .nav-studio {
+  color:#edffc7; background:#30432d;
+}
+html[data-theme="dark"] #root .public-register {
+  background:#dffb65; color:#17241b; border-color:transparent;
+}
+html[data-theme="dark"] #root .public-register:hover { background:#edff96; color:#17241b; }
+html[data-theme="dark"] #root .public-mobile-nav > button { background:#30432d; color:#edffc7; }
+html[data-theme="dark"] #root .public-mobile-nav > button i { background:#edffc7; }
+html[data-theme="dark"] #root .public-mobile-nav nav > a:hover { background:#30432d; color:#edffc7; }
+html[data-theme="dark"] #root .nav-account-panel .signout-button { background:#442d28; color:#ffd3c5; }
+html[data-theme="dark"] #root .nav-account-panel .signout-button:hover { background:#59372f; }
+html[data-theme="dark"] #root .nav-instruments > strong { color:#edf3e9; }
+html[data-theme="dark"] #root .nav-instruments .nav-all { color:#dffb65; }
+html[data-theme="dark"] #root :is(.public-header,.student-course-header,.workspace-header,.auth-top-navigation) :is(a,button):focus-visible {
+  outline:2px solid #dffb65; outline-offset:3px;
+}

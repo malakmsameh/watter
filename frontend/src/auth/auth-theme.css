@@ -1,0 +1,109 @@
+/* Consistent entrance to the student, teaching, and administration workspaces. */
+#root :is(.auth-register-page,.wattar-login-page) {
+  --auth-bg:#f3f4eb; --auth-panel:#fffef9; --auth-ink:#17241b; --auth-muted:#506056; --auth-border:#dbe1d1;
+  background:var(--auth-bg); color:var(--auth-ink);
+}
+html[data-theme="dark"] #root :is(.auth-register-page,.wattar-login-page) {
+  --auth-bg:#101816; --auth-panel:#1c2822; --auth-ink:#edf3e9; --auth-muted:#b4c1b8; --auth-border:#35443c;
+}
+#root .auth-register-page {
+  width:100%; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  padding:clamp(16px,3vw,40px); gap:clamp(24px,4vw,64px); align-items:start;
+}
+#root .auth-register-page .poster {
+  position:sticky; top:24px; min-height:650px; height:calc(100dvh - 64px); max-height:850px;
+  padding:clamp(24px,4vw,52px); border-radius:24px; background:#dffb65; color:#17241b;
+}
+#root .auth-register-page .logo { margin-bottom:60px; font-size:24px; }
+#root .auth-register-page .slogan { font-size:clamp(40px,5vw,72px); line-height:1.2; color:#17241b; letter-spacing:normal; }
+#root .auth-register-page .register-main {
+  width:min(100%,520px); margin:auto; padding:28px 0 40px; min-width:0; background:transparent; color:var(--auth-ink);
+}
+#root .auth-register-page .auth-language-control {
+  position:static; display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-bottom:36px;
+}
+#root .auth-register-page h1 { font-size:clamp(28px,3vw,40px); line-height:1.3; margin:0 0 12px; }
+#root .auth-register-page .auth-description { margin:0 0 26px; color:var(--auth-muted); line-height:1.75; }
+#root .auth-register-page form { gap:18px; }
+#root :is(.auth-register-page,.wattar-login-page) label { color:var(--auth-ink); font-size:14px; font-weight:650; line-height:1.6; }
+#root :is(.auth-register-page,.wattar-login-page) :is(input:not([type=checkbox]):not([type=radio]),select,textarea) {
+  min-height:48px; border:1px solid var(--auth-border); border-radius:10px;
+  background:var(--auth-panel); color:var(--auth-ink); padding:12px 14px; font-size:15px;
+}
+#root :is(.auth-register-page,.wattar-login-page) :is(input,select,textarea):focus-visible { outline:2px solid #91ac54; outline-offset:2px; }
+#root :is(.auth-register-page,.wattar-login-page) .password-input-wrap input { padding-inline-end:52px; }
+#root :is(.auth-register-page,.wattar-login-page) .password-visibility-toggle { color:var(--auth-muted); background:transparent; }
+#root .auth-register-page .btn { min-height:44px; border-radius:10px; color:var(--auth-ink); background:var(--auth-panel); border:1px solid var(--auth-border); text-decoration:none; }
+#root .auth-register-page .btn.primary { min-height:48px; background:#dffb65; color:#17241b; border:0; font-weight:750; }
+#root .auth-register-page .auth-roles { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 24px; padding:0; }
+#root .auth-register-page .auth-roles a { flex:1; }
+#root .auth-register-page .auth-roles a[aria-current=page] { background:#e8efd6; color:#315222; border-color:#9bb577; }
+#root .auth-register-page .register-main>nav { margin:24px 0 0; padding-top:18px; border-top:1px solid var(--auth-border); }
+#root .auth-register-page .field-help { color:var(--auth-muted); font-size:12px; line-height:1.65; }
+.auth-nav-controls { display:flex; align-items:center; gap:10px; margin-inline-start:auto; }
+#root .wattar-login-page .auth-top-navigation { background:var(--auth-panel); color:var(--auth-ink); border-color:var(--auth-border); }
+#root .wattar-login-page .auth-top-navigation nav a { color:var(--auth-muted); }
+#root .wattar-login-page .login-shell { padding:24px clamp(16px,3vw,40px); background:var(--auth-bg); gap:40px; }
+#root .wattar-login-page .login-art-panel { border-radius:24px; min-height:620px; }
+#root .wattar-login-page .login-form-panel { padding:28px; background:var(--auth-panel); border:1px solid var(--auth-border); border-radius:24px; color:var(--auth-ink); }
+#root .wattar-login-page .login-form-wrap h2 { color:var(--auth-ink); font-size:34px; }
+#root .wattar-login-page :is(.login-description,.login-back-link,.login-role-switch) { color:var(--auth-muted); }
+#root .wattar-login-page .login-submit { background:#dffb65; color:#17241b; min-height:48px; border-radius:10px; }
+@media(max-width:850px) {
+  #root .auth-register-page { grid-template-columns:minmax(0,1fr); padding:20px; gap:24px; }
+  #root .auth-register-page .poster { position:relative; top:0; min-height:0; height:auto; max-height:none; padding:24px; }
+  #root .auth-register-page .poster .logo { margin-bottom:20px; }
+  #root .auth-register-page .slogan { font-size:32px; max-width:70%; }
+  #root .auth-register-page .auth-record { width:180px; inset-inline-end:-40px; bottom:-60px; }
+  #root .auth-register-page .register-main { padding:0 0 24px; }
+  #root .auth-register-page .auth-language-control { margin-bottom:24px; }
+  #root .wattar-login-page .login-shell { grid-template-columns:minmax(0,1fr); gap:20px; }
+  #root .wattar-login-page .login-art-panel { min-height:240px; padding:24px; }
+  #root .wattar-login-page .login-art-panel h1 { font-size:34px; }
+}
+@media(max-width:480px) {
+  #root .auth-register-page { padding:16px; }
+  #root .wattar-login-page .login-form-panel { padding:24px 18px; }
+  #root .auth-register-page .slogan { font-size:28px; }
+  #root .auth-register-page h1 { font-size:28px; }
+}
+
+
+/* Keep the slogan clear of the dark vinyl illustration in both themes. */
+#root .auth-register-page .poster { isolation:isolate; background:#dffb65; color:#17241b; padding-bottom:240px; }
+#root .auth-register-page .poster .slogan {
+  position:relative; z-index:2; color:#17241b; opacity:1;
+  font-size:clamp(34px,4vw,60px); font-weight:800; line-height:1.45;
+  text-shadow:none; margin-block:22px; max-width:100%; overflow-wrap:normal;
+}
+#root .auth-register-page .auth-record {
+  z-index:0; width:min(58%,300px); bottom:-70px; inset-inline-end:-55px; right:auto;
+}
+#root .auth-register-page .poster :is(.logo,small) { position:relative; z-index:2; color:#17241b; }
+@media(max-width:850px) {
+  #root .auth-register-page .poster { padding-bottom:28px; }
+  #root .auth-register-page .poster .slogan { font-size:clamp(25px,5vw,36px); line-height:1.55; margin-block:14px 0; max-width:100%; }
+  #root .auth-register-page .auth-record { display:none; }
+}
+
+#root .auth-register-page .auth-language-control { flex-wrap:wrap; gap:10px; }
+.auth-back-home {
+  display:inline-flex; align-items:center; gap:8px; margin-inline-end:auto;
+  padding:8px 0; min-height:40px; color:var(--auth-muted); font-size:14px;
+  font-weight:650; text-decoration:none;
+}
+.auth-back-home svg { flex:none; }
+.auth-back-home:hover { color:var(--auth-ink); }
+.auth-back-home:focus-visible { outline:2px solid #91ac54; outline-offset:4px; border-radius:4px; }
+@media(max-width:380px) {
+  .auth-back-home { flex-basis:100%; }
+}
+
+#root .auth-register-page .auth-create-link {
+  display:inline-flex; align-items:center; align-self:flex-start; gap:8px;
+  width:fit-content; padding:6px 0; background:none; border:0; border-radius:0;
+  box-shadow:none; color:var(--auth-ink); font-weight:700; text-decoration:none;
+}
+.auth-create-link svg { flex:none; }
+.auth-create-link:hover { text-decoration:underline; text-underline-offset:4px; }
+.auth-create-link:focus-visible { outline:2px solid #91ac54; outline-offset:4px; }

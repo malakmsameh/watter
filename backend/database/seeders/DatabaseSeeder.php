@@ -234,6 +234,7 @@ class DatabaseSeeder extends Seeder
                         ...($course->title === 'Piano Foundations' ? [
                             ...PianoFoundations::LESSONS[$order],
                             'content_type' => 'video',
+                            'practice_instrument' => 'piano',
                             'practice_piano' => true,
                         ] : []),
                     ]
@@ -489,7 +490,7 @@ class DatabaseSeeder extends Seeder
         $firstBadge = Badge::query()->where('name', 'First Steps')->first();
         $users[0]->badges()->syncWithoutDetaching([$firstBadge->id => ['earned_at' => now()]]);
 
-        $this->call(DemoAccountsSeeder::class);
+        $this->call([DemoAccountsSeeder::class, YouTubeLessonSeeder::class, CourseCoverSeeder::class, AdditionalCoursesSeeder::class]);
     }
 
     private function createEnrollment(User $user, Course $course, string $status): Enrollment

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Http;
 
 class AiContentService
 {
-    public function generateJson(string $systemPrompt, array $input, ?string $preferredModel = null, bool $localOnly = false): array
+    public function generateJson(string $systemPrompt, array $input, ?string $preferredModel = null, bool $localOnly = false, int $timeout = 120): array
     {
         $key = $localOnly ? 'ollama' : config('services.ai.api_key');
         $endpoint = $localOnly ? 'http://127.0.0.1:11434/v1' : config('services.ai.endpoint');
@@ -27,7 +27,7 @@ class AiContentService
         abort_if(blank($key) || blank($endpoint) || blank($model), 503, 'AI assistance is not configured. Set AI_API_KEY, AI_ENDPOINT, and AI_MODEL.');
 
         try {
-            $client = Http::withToken($key)->acceptJson()->timeout(120);
+            $client = Http::withToken($key)->acceptJson()->connectTimeout(10)->timeout($timeout);
             if ($localOnly) {
                 $client->withoutRedirecting();
             }

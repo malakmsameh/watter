@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
+import ThemeSwitch from '../../design/ThemeSwitch'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
-import { setLearningMode, setTheme } from '../../ui/uiSlice'
+import { setLearningMode } from '../../ui/uiSlice'
 
 export function InstructorSettingsBar() {
   const { t } = useTranslation()
@@ -16,14 +16,5 @@ export function InstructorSettingsBar() {
 }
 
 export function InstructorThemeToggle() {
-  const { t } = useTranslation()
-  const dispatch = useDispatch()
-  const dark = useSelector((state) => state.ui.theme === 'dark')
-  useEffect(() => {
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light'
-  }, [dark])
-  function toggleTheme() {
-    dispatch(setTheme(dark ? 'light' : 'dark'))
-  }
-  return <button className="workspace-theme-toggle" type="button" onClick={toggleTheme} aria-label={t('switchTheme')} aria-pressed={dark}>{dark ? '☀' : '☾'}</button>
+  return <ThemeSwitch floating={false} />
 }

@@ -1,11 +1,18 @@
+import CertificateNumber from './CertificateNumber'
+
 export function renderCertificateCard(certificate, t, locale) {
   const documentUrl = '/api/v1/certificates/' + certificate.id + '/document?lang=' + locale
   const verifyUrl = '/certificates/verify?number=' + encodeURIComponent(certificate.certificate_number)
 
   return <article className="student-card certificate-card" key={certificate.id}>
-    <h2><bdi>{certificate.enrollment.course.title}</bdi></h2>
+    <a className="certificate-cover" href={documentUrl} target="_blank" rel="noopener noreferrer">
+      <span dir="ltr">WATTAR</span>
+      <strong>{locale?.startsWith('ar') ? 'شهادة إنجاز' : 'Certificate of achievement'}</strong>
+      <h2><bdi>{certificate.enrollment.course.title}</bdi></h2>
+      <i aria-hidden="true">♫</i>
+    </a>
     <dl className="student-facts">
-      <div><dt>{t('cert.number')}</dt><dd><a href={verifyUrl}><bdi>{certificate.certificate_number}</bdi></a></dd></div>
+      <div className="certificate-number-row"><dt>{t('cert.number')}</dt><dd><CertificateNumber number={certificate.certificate_number} href={verifyUrl} locale={locale} /></dd></div>
       <div><dt>{t('cert.issued')}</dt><dd>{new Date(certificate.issued_at).toLocaleDateString(locale, { timeZone: 'UTC' })}</dd></div>
     </dl>
     <div className="student-actions">

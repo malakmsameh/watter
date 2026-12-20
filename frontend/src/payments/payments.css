@@ -1,0 +1,22 @@
+#root .payment-history-page .payment-facts {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px;
+  margin:0; padding:16px 0; border-block:1px solid var(--wattar-line);
+}
+.payment-facts dt { font-size:12px; color:var(--wattar-muted); margin-bottom:4px; }
+.payment-facts dd { font-size:16px; font-weight:650; margin:0; color:var(--wattar-text); overflow-wrap:anywhere; }
+#root .payment-history-card .payment-message.success { color:#315b35; background:#eaf5e8; }
+.payment-history-page .payment-history-actions { padding-top:4px; }
+.payment-empty { display:grid; justify-items:center; gap:16px; text-align:center; padding:48px 20px; background:var(--wattar-panel); border:1px solid var(--wattar-line); border-radius:16px; margin-bottom:20px; }
+.payment-empty>span { width:60px; height:60px; display:grid; place-items:center; border-radius:50%; background:#e9e3f5; color:#574184; font-size:26px; }
+.payment-empty h2 { margin:0; font-size:22px; }
+html[data-theme="dark"] #root .payment-history-card .payment-message.success { background:#243d2c; color:#d2f1c5; }
+html[data-theme="dark"] #root .payment-history-card .payment-message.error { background:#442b28; color:#ffd4c9; }
+html[data-theme="dark"] #root .payment-history-card .status-completed { background:#30432d; color:#d2f1c5; }
+html[data-theme="dark"] #root .payment-history-card .status-pending { background:#443b23; color:#ffe1a1; }
+html[data-theme="dark"] #root .payment-history-card :is(.status-failed,.status-expired,.status-cancelled) { background:#442b28; color:#ffd4c9; }
+@media(max-width:520px) {
+ .payment-history-card-heading { flex-wrap:wrap; }
+ .payment-history-actions>a { flex:1 1 140px; text-align:center; justify-content:center; }
+ #root .payment-history-page .payment-facts { gap:12px; }
+}
+

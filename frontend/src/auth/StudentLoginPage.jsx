@@ -93,8 +93,12 @@ export default function AccountLoginPage() {
         </button>
       </form>
 
-      <a className="btn" href={instructor ? '/register/instructor' : '/register'}>
+      <a className="auth-create-link" href={instructor ? '/register/instructor' : '/register'}>
         {t('createAccount')}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"
+          style={{ transform: i18n.resolvedLanguage?.startsWith('ar') ? 'rotate(180deg)' : undefined }}>
+          <path d="m14 5 7 7-7 7M3 12h18" />
+        </svg>
       </a>
   </>, t, i18n.resolvedLanguage)
 

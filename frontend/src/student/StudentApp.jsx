@@ -61,7 +61,7 @@ export default function StudentApp() {
   if (section === 'results' && id) page = <QuizResults />
   if (section === 'exams') page = <QuizLibrary />
   if (section === 'meetings') page = <StudentMeetings />
-  if (section === 'payments') page = <PaymentsPage paymentId={id} />
+  if (section === 'payments') page = <PaymentsPage key={id || 'history'} paymentId={id} />
   if (section === 'certificates') page = <MyCertificatesPage studentId={account?.id} />
 
   return renderStudentCourseLayout(page, layoutData)

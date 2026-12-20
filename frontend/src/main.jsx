@@ -10,6 +10,14 @@ import App from './App.jsx'
 const Learning = lazy(() => import('./learning/Learning.jsx'))
 import { renderStudentCourseLayout, useStudentLayoutData } from './courses/StudentCourseLayout.jsx'
 import './design/wattar-polish.css'
+import './student/workspace-spacing.css'
+import './student/studio.css'
+import './design/typography.css'
+import './design/night.css'
+import './auth/auth-theme.css'
+import './design/header-controls.css'
+import './design/dark-buttons.css'
+import ThemeSwitch from './design/ThemeSwitch'
 
 function StudentLearningPage() {
   const layout = useStudentLayoutData()
@@ -20,6 +28,11 @@ export function AppBootstrap() {
   const dispatch = useDispatch()
   const [, setRoute] = useState(window.location.pathname + window.location.search)
   const initialized = useSelector((state) => state.ui.initialized)
+  const theme = useSelector(state => state.ui.theme)
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('wattar-theme', theme) } catch { /* Storage can be disabled. */ }
+  }, [theme])
   const locale = useSelector((state) => state.ui.locale)
   const accountType = useSelector((state) => state.auth.accountType)
   const accountAge = useSelector((state) => state.auth.account?.age)
@@ -75,6 +88,7 @@ createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
       <AppBootstrap />
+      <ThemeSwitch />
     </Provider>
   </StrictMode>,
 )

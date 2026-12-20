@@ -1,15 +1,16 @@
+import SidebarIcon from '../../components/SidebarIcon'
 import { useTranslation } from 'react-i18next'
 import { useSelector } from 'react-redux'
 import SignOutButton from '../../auth/SignOutButton'
 
 const links = [
-  { label: 'adminDashboard', icon: '◷', href: '/admin' },
-  { label: 'adminUsers', icon: '♙', href: '/admin/users' },
-  { label: 'instructorApplications', icon: '✓', href: '/admin/approvals' },
-  { label: 'adminCourses', icon: '◈', href: '/admin/courses' },
-  { label: 'adminPayments', icon: '$', href: '/admin/payments' },
-  { label: 'adminRewards', icon: '◇', href: '/admin/rewards' },
-  { label: 'adminReports', icon: '▧', href: '/admin/reports' },
+  { label: 'adminDashboard', icon: 'home', href: '/admin' },
+  { label: 'adminUsers', icon: 'users', href: '/admin/users' },
+  { label: 'instructorApplications', icon: 'approvals', href: '/admin/approvals' },
+  { label: 'adminCourses', icon: 'courses', href: '/admin/courses' },
+  { label: 'adminPayments', icon: 'payments', href: '/admin/payments' },
+  { label: 'adminRewards', icon: 'rewards', href: '/admin/rewards' },
+  { label: 'adminReports', icon: 'reports', href: '/admin/reports' },
 ]
 
 export default function AdminSidebar() {
@@ -29,7 +30,7 @@ export default function AdminSidebar() {
           const isActive = pathname === link.href || (link.href !== '/admin' && pathname.startsWith(`${link.href}/`))
           return (
             <a className={isActive ? 'active' : ''} href={link.href} key={link.href} aria-current={isActive ? 'page' : undefined}>
-              <span aria-hidden="true">{link.icon}</span>
+              <span aria-hidden="true"><SidebarIcon name={link.icon} /></span>
               {t(link.label)}
             </a>
           )

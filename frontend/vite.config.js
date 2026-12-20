@@ -14,6 +14,8 @@ export default defineConfig(({ mode }) => {
     },
     plugins: [react()],
     server: {
+      // Wait for editors to finish writing a module before invalidating the dev cache.
+      watch: { awaitWriteFinish: { stabilityThreshold: 180, pollInterval: 40 } },
       proxy: {
         '/api': {
           target: backend,

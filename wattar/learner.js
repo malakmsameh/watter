@@ -722,7 +722,7 @@ function learner({ file, mode, ar, tr: t, read, save }) {
                       "</b>" +
                       name +
                       "<span>" +
-                      t("↗", "↖") +
+                      t("", "") +
                       "</span>",
                     "mission",
                   ),
@@ -734,7 +734,7 @@ function learner({ file, mode, ar, tr: t, read, save }) {
           '</div><div class="between"><h2>' +
           t("Next up", "اختر مسارك") +
           "</h2>" +
-          link("explore", t("All courses ↗", "كل الدورات ↖"), "btn") +
+          link("explore", t("All courses", "كل الدورات"), "btn") +
           "</div>" +
           cards +
           "</div>";
@@ -864,7 +864,7 @@ function learner({ file, mode, ar, tr: t, read, save }) {
         t("Practice overview", "ملخّص التدريب"),
       ) +
       "</div>" +
-      link("agenda", t("View schedule ↗", "عرض المواعيد ↖"), "btn") +
+      link("agenda", t("View schedule", "عرض المواعيد"), "btn") +
       '</div><div class="proGrid">' +
       card(
         '<div class="between"><small>' +
@@ -914,7 +914,7 @@ function learner({ file, mode, ar, tr: t, read, save }) {
                   '"></progress><b>' +
                   [42, 58, 72][j] +
                   "% " +
-                  t("↗", "↖") +
+                  t("", "") +
                   "</b>",
                 "skill",
               ),

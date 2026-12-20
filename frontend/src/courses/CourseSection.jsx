@@ -1,3 +1,4 @@
+import StudioArtwork from './StudioArtwork'
 import { useRef } from 'react'
 import { useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
@@ -22,9 +23,9 @@ export default function CourseSection() {
   return <div className="landing-course-sections">
     {sections.map((section) => <section className="course-section landing-course-section" key={section.id}>
       <div className="course-section-heading">
-        <div><p className="eyebrow">{section.label}</p><h2>{section.label}</h2></div>
+        <h2>{section.label}</h2>
         <div className="course-section-actions">
-          <a className="text-link" href="/courses">{t('browseAllCourses')} ↗</a>
+          <a className="text-link" href="/courses">{t('browseAllCourses')}</a>
           {section.items.length > 1 && <div className="carousel-controls">
             <button type="button" aria-label={t('previousCourses')} onClick={() => scrollCourses(section.id, -1)}>‹</button>
             <button type="button" aria-label={t('nextCourses')} onClick={() => scrollCourses(section.id, 1)}>›</button>
@@ -36,19 +37,18 @@ export default function CourseSection() {
           {section.items.map((course) => {
             const category = course.category || {}
             const categoryName = category[`name_${locale}`] || category.name || t('musicCourse')
-            const thumbnail = course.thumbnail?.startsWith('course-thumbnails/') ? `/storage/${course.thumbnail}` : course.thumbnail
             const rating = Number(course.reviews_avg_rating || 0)
             return <article className="landing-course-card" key={course.id}>
               <a className="landing-course-card-link" href={`/courses/${course.id}`}>
                 <div className="landing-course-art">
-                  {thumbnail ? <img src={thumbnail} alt="" loading="lazy" /> : <span aria-hidden="true">♫</span>}
+                  <StudioArtwork course={course} />
                   <span className="landing-course-category">{categoryName}</span>
                 </div>
                 <div className="landing-course-body">
                   <div className="landing-course-title-row"><h3>{course.title}</h3><span className="landing-course-rating">★ {rating > 0 ? rating.toFixed(1) : t('noRatings')}</span></div>
                   <p>{course.description}</p>
                   <div className="landing-course-meta"><span>{t(`level_${course.level}`, { defaultValue: course.level })}</span><strong>{Number(course.price) === 0 ? t('free') : `${course.price} ${course.currency}`}</strong></div>
-                  <div className="landing-course-footer"><small>{course.instructor?.name || '—'}</small><span>{t('viewCourse')} <b aria-hidden="true">↗</b></span></div>
+                  <div className="landing-course-footer"><small>{course.instructor?.name || '—'}</small><span>{t('viewCourse')} </span></div>
                 </div>
               </a>
             </article>

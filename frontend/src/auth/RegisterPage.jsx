@@ -104,7 +104,7 @@ async function handleSubmit(event) {
           
         </form>
 
-        <a className="btn" href="/login">
+        <a className="auth-create-link" href="/login">
           {t('backToSignIn')}
         </a>
   </>, t, i18n.resolvedLanguage)

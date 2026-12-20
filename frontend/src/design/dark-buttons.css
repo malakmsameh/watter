@@ -1,0 +1,69 @@
+/* Accessible action colors shared by all dark workspaces and authentication pages. */
+html[data-theme="dark"] #root :is(
+  .button,.btn,.student-button,.sp-link,.secondary-link,.public-secondary-link,.button-outline,
+  .catalog-clear-button,.catalog-toggle,.catalog-empty button,.student-back,.signout-button
+) {
+  background:#26392d !important; color:#edf3e9 !important; border-color:#536748 !important;
+}
+html[data-theme="dark"] #root :is(
+  .button,.btn,.student-button,.sp-link,.secondary-link,.public-secondary-link,.button-outline,
+  .catalog-clear-button,.catalog-toggle,.catalog-empty button,.student-back,.signout-button
+):hover:not(:disabled) {
+  background:#354e38 !important; color:#f6ffe9 !important; border-color:#a2bf70 !important;
+}
+html[data-theme="dark"] #root :is(
+  .button-primary,.btn.primary,.student-button.primary,.sp-primary,.primary-link,.public-primary-button,
+  .public-register,.footer-action,.button-approve,.login-submit
+) {
+  background:#dffb65 !important; color:#17241b !important; border-color:#dffb65 !important;
+}
+html[data-theme="dark"] #root :is(
+  .button-primary,.btn.primary,.student-button.primary,.sp-primary,.primary-link,.public-primary-button,
+  .public-register,.footer-action,.button-approve,.login-submit
+):hover:not(:disabled) {
+  background:#edff98 !important; color:#17241b !important; border-color:#edff98 !important;
+}
+html[data-theme="dark"] #root :is(.button-reject,.button-danger,.danger-button) {
+  background:#492d2b !important; color:#ffd4c9 !important; border-color:#855047 !important;
+}
+html[data-theme="dark"] #root :is(.button-reject,.button-danger,.danger-button):hover:not(:disabled) {
+  background:#633932 !important; color:#ffe5dd !important;
+}
+html[data-theme="dark"] #root :is(.text-button,.text-link,.auth-create-link,.auth-back-home,.catalog-clear-button) {
+  color:#dffb65 !important;
+}
+html[data-theme="dark"] #root :is(.auth-create-link,.auth-back-home,.text-button,.text-link) { background:transparent !important; }
+html[data-theme="dark"] #root :is(.language-switch,.nav-theme-toggle,.workspace-theme-toggle,.studio-theme,.global-theme-toggle,.nav-account-trigger) {
+  background:#1c2822 !important; color:#edf3e9 !important; border-color:#536748 !important;
+}
+html[data-theme="dark"] #root :is(.language-switch,.nav-theme-toggle,.workspace-theme-toggle,.studio-theme,.global-theme-toggle,.nav-account-trigger):hover:not(:disabled) {
+  background:#30432d !important; color:#edffc7 !important; border-color:#a2bf70 !important;
+}
+html[data-theme="dark"] #root :is(.public-hero,.welcome-row,.studio-frame .hero) :is(.public-primary-button,.button-primary,.btn) {
+  background:#17241b !important; color:#f7ffe9 !important; border-color:#17241b !important;
+}
+html[data-theme="dark"] #root .public-hero .public-secondary-link {
+  background:transparent !important; color:#17241b !important; border-color:#526b2f !important;
+}
+html[data-theme="dark"] #root :is(button,[role="button"],.button,.btn,.primary-link,.secondary-link):disabled {
+  opacity:.5; cursor:not-allowed; box-shadow:none; filter:none; transform:none;
+}
+html[data-theme="dark"] #root :is(button,[role="button"],.button,.btn,.primary-link,.secondary-link):focus-visible {
+  outline:2px solid #dffb65; outline-offset:3px;
+}
+
+
+/* Course card actions have their own classes and need the same contrast rules. */
+html[data-theme="dark"] #root :is(.catalog-view-link,.landing-course-footer > span) {
+  background:#30432d !important;
+  color:#f0f7e9 !important;
+  border-color:#536748 !important;
+}
+html[data-theme="dark"] #root :is(.catalog-card-link,.landing-course-card-link):hover :is(.catalog-view-link,.landing-course-footer > span) {
+  background:#dffb65 !important;
+  color:#17241b !important;
+}
+html[data-theme="dark"] #root :is(.catalog-card-link,.landing-course-card-link):focus-visible :is(.catalog-view-link,.landing-course-footer > span) {
+  background:#dffb65 !important;
+  color:#17241b !important;
+}

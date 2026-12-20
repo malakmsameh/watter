@@ -7,21 +7,30 @@ export default function CourseLanguageSwitch() {
   const { t, i18n } = useTranslation()
   const dispatch = useDispatch()
   const [error, setError] = useState(false)
+  const [busy, setBusy] = useState(false)
   const locale = useSelector((state) => state.ui.locale)
 
   async function changeLanguage() {
-    const next = locale === 'ar' ? 'en' : 'ar'
-    await i18n.changeLanguage(next)
+    if (busy) return
+    setBusy(true)
     setError(false)
-    const result = await dispatch(updateLocale(next))
-    if (updateLocale.rejected.match(result)) setError(true)
+    try {
+      const next = locale === 'ar' ? 'en' : 'ar'
+      await i18n.changeLanguage(next)
+      const result = await dispatch(updateLocale(next))
+      if (updateLocale.rejected.match(result)) setError(true)
+    } catch {
+      setError(true)
+    } finally {
+      setBusy(false)
+    }
   }
 
   return (
     <>
       <button className="language-switch" type="button" onClick={() => void changeLanguage()}
-        aria-label={t('switchLanguage')}>
-        <span aria-hidden="true">文</span> {locale === 'ar' ? t('english') : t('arabic')}
+        aria-label={t('switchLanguage')} title={t('switchLanguage')} disabled={busy} aria-busy={busy}>
+        <svg className="language-globe" aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="12" r="9" /><ellipse cx="12" cy="12" rx="4" ry="9" /><path d="M3 12h18M5 7h14M5 17h14" /></svg>
       </button>
       {error && <span className="sync-error" role="status">{t('syncError')}</span>}
     </>

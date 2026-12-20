@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import { draftChanged, filtersApplied, filtersCleared } from './catalogSlice'
 
-export default function CatalogFilters() {
+export default function CatalogFilters({ onApply }) {
   const { t } = useTranslation()
   const dispatch = useDispatch()
   const { draft: values, categories } = useSelector((state) => state.catalog)
@@ -18,10 +18,10 @@ export default function CatalogFilters() {
   }
 
   return (
-    <form className="catalog-filters" onSubmit={(event) => { event.preventDefault(); dispatch(filtersApplied({ ...values, search: values.search.trim() })) }}>
+    <form className="catalog-filters" onSubmit={(event) => { event.preventDefault(); dispatch(filtersApplied({ ...values, search: values.search.trim() })); onApply() }}>
       <div className="catalog-filter-heading">
         <h2>{t('catalogFilters')}</h2>
-        <button className="catalog-clear-button" type="button" onClick={() => dispatch(filtersCleared())}>{t('clearFilters')}</button>
+        <button className="catalog-clear-button" type="button" onClick={() => { dispatch(filtersCleared()); onApply() }}>{t('clearFilters')}</button>
       </div>
       <label className="catalog-field">
         <span>{t('catalogSearch')}</span>
