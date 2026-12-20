@@ -26,7 +26,7 @@ export default function WorkspacePage() {
     if (page === 'pending') {
       const request = dispatch(fetchInstructorApplication())
       request.unwrap().then((session) => {
-        if (session.role !== 'instructor') window.location.replace('/instructor/login')
+        if (session?.role !== 'instructor') window.location.replace('/instructor/login')
         else if (session.approval_status === 'approved' && session.status === 'active') window.location.replace('/instructor')
       }).catch(() => {})
       return () => request.abort()

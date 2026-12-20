@@ -452,3 +452,95 @@ html[data-learning-mode] body {
     transition-duration: .01ms !important;
   }
 }
+/* Shared visual polish across public pages and workspaces. */
+:root {
+  --watter-ink: #18251e;
+  --watter-muted: #53665a;
+  --watter-green: #315b3b;
+  --watter-soft: #eef3e9;
+  --watter-paper: #fffefa;
+  --watter-line: #d8e1d4;
+  --watter-shadow: 0 12px 32px rgb(24 37 30 / 7%);
+}
+
+body { color: var(--watter-ink); background: #f7f8f3; }
+button, input, select, textarea { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:where(a, button, input, select, textarea):focus-visible { outline: 3px solid #87ae75; outline-offset: 3px; }
+
+:where(.public-header, .student-course-header, .workspace-header, .instructor-header, .admin-header) {
+  border-bottom: 1px solid var(--watter-line);
+  background: rgb(255 254 250 / 96%);
+}
+
+:where(.public-hero, .student-home-heading, .course-detail-heading, .my-courses-heading) h1 {
+  max-width: 20ch;
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  line-height: 1.12;
+  letter-spacing: -.03em;
+}
+
+:where(.catalog-card, .my-course-card, .student-card, .public-feature-card, .course-price-card, .detail-section, .dashboard-card, .course-management) {
+  border: 1px solid var(--watter-line);
+  border-radius: 16px;
+  background: var(--watter-paper);
+  box-shadow: var(--watter-shadow);
+}
+
+:where(.catalog-card, .my-course-card, .student-card, .public-feature-card) { transition: transform .18s ease, box-shadow .18s ease; }
+:where(.catalog-card, .my-course-card, .student-card, .public-feature-card):hover { transform: translateY(-2px); box-shadow: 0 16px 38px rgb(24 37 30 / 10%); }
+
+:where(.primary-link, .public-primary-link, .student-button.primary, .button-primary, .btn.primary, .course-chat-button) {
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--watter-green);
+  color: #fff;
+  font-weight: 700;
+}
+
+:where(.secondary-link, .public-secondary-link, .button-outline, .student-back, .text-link) { color: var(--watter-green); }
+:where(input, select, textarea) { border-radius: 9px; }
+:where(.student-course-nav a, .workspace-sidebar nav a) { border-radius: 10px; min-height: 44px; }
+:where(.student-course-nav a.active, .workspace-sidebar nav a.active) { background: #fff; color: var(--watter-green); box-shadow: 0 4px 16px rgb(24 37 30 / 7%); }
+
+@media (max-width: 768px) {
+  :where(.public-hero, .course-detail-layout, .student-course-content, .workspace-content) { min-width: 0; }
+  :where(.catalog-card, .my-course-card, .student-card) { width: 100%; }
+  :where(.public-hero, .student-home-heading, .course-detail-heading) h1 { font-size: clamp(1.85rem, 8vw, 2.8rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :where(.catalog-card, .my-course-card, .student-card, .public-feature-card) { transition: none; }
+}
+
+/* Keep the landing page editorial and compact in both writing directions. */
+.public-landing .public-hero h1 { font-size: clamp(2.4rem, 4.8vw, 4.4rem); line-height: 1.08; max-width: 13ch; }
+.public-landing .public-hero { min-height: min(680px, 88vh); gap: clamp(32px, 5vw, 80px); }
+.public-landing .public-header { position: sticky; top: 0; z-index: 40; }
+.public-landing .public-feature-card { padding: clamp(20px, 2vw, 32px); }
+.public-landing .public-footer { border-top: 1px solid var(--watter-line); }
+
+/* Course cards share the same visual rhythm. */
+.catalog-card, .my-course-card { display: flex; flex-direction: column; overflow: hidden; }
+.catalog-card img, .my-course-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.catalog-card :where(.primary-link, .secondary-link), .my-course-card :where(.primary-link, .secondary-link) { margin-top: auto; }
+
+/* Workspaces use calmer surfaces and readable tables. */
+.student-course-app, .workspace-layout { background: #f7f8f3; }
+.student-course-app .student-course-rail, .workspace-sidebar { background: #edf1e8; }
+.student-course-app .student-course-content { padding: clamp(20px, 3vw, 48px); }
+.dashboard-table { border-collapse: collapse; width: 100%; }
+.dashboard-table th { background: #eef3e9; color: var(--watter-ink); font-weight: 700; }
+.dashboard-table :where(th, td) { padding: 12px 16px; border-bottom: 1px solid var(--watter-line); }
+.dashboard-table tr:hover td { background: #f7faf4; }
+
+.learning .watch, .learning video, .learning iframe { max-width: 100%; }
+.learning .watch { border-radius: 14px; overflow: hidden; background: #142019; }
+.learning-contact { padding: 12px 16px; border: 1px solid var(--watter-line); border-radius: 12px; background: #f7faf4; }
+
+@media (max-width: 768px) {
+  .public-landing .public-hero { min-height: auto; }
+  .public-landing .public-hero h1 { font-size: clamp(2rem, 9vw, 3rem); }
+  .dashboard-table { min-width: 600px; }
+  .table-wrap { max-width: 100%; overflow-x: auto; }
+}

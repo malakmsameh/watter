@@ -1,7 +1,7 @@
-import { useEffect } from 'react'
+import { lazy, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
-import InstructorDashboard from './instructor/pages/InstructorDashboard'
-import AdminDashboard from './admin/pages/AdminDashboard'
+const InstructorDashboard = lazy(() => import('./instructor/pages/InstructorDashboard'))
+const AdminDashboard = lazy(() => import('./admin/pages/AdminDashboard'))
 import AdminLoginPage from './admin/pages/AdminLoginPage'
 import AdminResourcePage from './admin/pages/AdminResourcePage'
 import AdminApprovalsPage from './admin/pages/AdminApprovalsPage'

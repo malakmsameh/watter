@@ -13,15 +13,15 @@ export function useStudentLayoutData() {
   const pathname = window.location.pathname.replace(/\/$/, '')
   const section = pathname.split('/')[2]
   const page = pathname === '/student/home' ? 'home'
-    : pathname.startsWith('/courses') ? 'courses'
+    : /^\/courses\/\d+\/(learn|lessons)/.test(pathname) ? 'myCourses'
+      : pathname.startsWith('/courses') ? 'courses'
       : section === 'courses' ? 'myCourses'
       : section === 'history' ? 'history'
         : section === 'exams' ? 'exams'
           : section === 'meetings' ? 'meetings'
         : section === 'certificates' ? 'certificates'
           : section === 'payments' ? 'payments'
-            : section === 'profile' ? 'profile'
-              : 'learning'
+            : 'learning'
   return {
     t,
     locale: i18n.resolvedLanguage?.startsWith('ar') ? 'ar' : 'en',
@@ -37,14 +37,12 @@ export function useStudentLayoutData() {
 export function renderStudentCourseLayout(content, data) {
   const { t, locale, page, studentName, signedIn, menuOpen, toggleMenu, closeMenu } = data
   const links = [
-    { page: 'myCourses', href: '/student/courses', label: t('myCourses'), icon: 'â—ˆ' },
     { page: 'home', href: '/student/home', label: t('home'), icon: '⌂' },
-    { page: 'courses', href: '/courses', label: t('exploreCourses'), icon: '◈' },
-    { page: 'learning', href: '/student/quizzes', label: t('myLearning'), icon: '▤' },
-    { page: 'exams', href: '/student/exams', label: t('student.exams'), icon: '✎' },
+    { page: 'myCourses', href: '/student/courses', label: t('myCourses'), icon: '▣' },
+    { page: 'exams', href: '/student/exams', label: t('student.exams'), icon: '▤' },
+    { page: 'certificates', href: '/student/certificates', label: t('cert.mine'), icon: '✧' },
     { page: 'meetings', href: '/student/meetings', label: t('student.meetings'), icon: '◷' },
-    { page: 'payments', href: '/student/payments', label: t('pay.history'), icon: '$' },
-    { page: 'certificates', href: '/student/certificates', label: t('cert.mine'), icon: '◇' },
+    { page: 'payments', href: '/student/payments', label: t('pay.history'), icon: '◈' },
   ]
   const currentPage = page === 'course' ? 'courses' : page
   const accountLink = { page: 'login', href: '/student/login', label: t('signIn'), icon: '↪' }
@@ -52,25 +50,23 @@ export function renderStudentCourseLayout(content, data) {
   return <div className="student-course-app">
     <aside className="student-course-rail">
       <a className="wattar-course-logo" href="/" aria-label={t('brand')}><span className="wattar-course-mark" aria-hidden="true"><i /><i /><i /><i /></span><strong>WATTAR</strong>{locale === 'ar' && <small lang="ar">وتّر</small>}</a>
-      <small className="rail-label">{t('studentWorkspace')}</small>
+      <div className="student-rail-intro"><small>{t('studentWorkspace')}</small><strong>{studentName || t('studentWorkspace')}</strong></div>
       <nav className="student-course-nav" aria-label={t('mainNavigation')}>
         {links.map((link) => <a key={link.page} className={currentPage === link.page ? 'active' : ''} href={link.href} aria-current={currentPage === link.page ? 'page' : undefined}><span aria-hidden="true">{link.icon}</span>{link.label}</a>)}
       </nav>
-      <hr />
-      <small className="rail-label">{t('account')}</small>
-      <section className="student-rail-note"><small>{t('learnAtYourOwnPace')}</small><a href="/courses">{t('browseAllCourses')} ↗</a></section>
+      <a className="student-rail-explore" href="/courses">{t('exploreCourses')} <span aria-hidden="true">↗</span></a>
       {signedIn && <div className="student-rail-account"><span>{studentName}</span><SignOutButton /></div>}
     </aside>
     <div className="student-course-main">
       <header className="student-course-header">
         <button className="student-mobile-menu-toggle" type="button" aria-expanded={menuOpen} aria-controls="student-mobile-menu" aria-label={menuOpen ? t('closeMenu') : t('openMenu')} onClick={toggleMenu}><span aria-hidden="true"><i /><i /><i /></span><small>{t('menu')}</small></button>
-        <span>{t('studentWorkspace')} <span aria-hidden="true">/</span> {page === 'home' ? t('home') : page === 'course' ? t('course') : page === 'myCourses' ? t('myCourses') : page === 'learning' ? t('myLearning') : page === 'exams' ? t('student.exams') : page === 'meetings' ? t('student.meetings') : page === 'payments' ? t('pay.history') : page === 'certificates' ? t('cert.mine') : t('exploreCourses')}</span>
+        <span className="student-header-location"><small>{t('studentWorkspace')}</small><strong>{links.find((link) => link.page === currentPage)?.label || t('exploreCourses')}</strong></span>
         <a className="student-course-search" href="/courses#catalog-search">⌕ {t('catalogSearch')} <b>↵</b></a>
         <CourseLanguageSwitch />
-        {studentName && <a className="student-header-profile" href="/student/profile">{studentName}</a>}
+        {studentName && <span className="student-header-profile">{studentName}</span>}
         {menuOpen && <nav className="student-mobile-menu" id="student-mobile-menu" aria-label={t('mainNavigation')}>
           {links.map((link) => <a key={link.page} href={link.href} aria-current={currentPage === link.page ? 'page' : undefined} onClick={closeMenu}>{link.label}</a>)}
-          <a href={accountLink.href} aria-current={currentPage === 'profile' ? 'page' : undefined} onClick={closeMenu}>{accountLink.label}</a>
+          {!signedIn && <a href={accountLink.href} onClick={closeMenu}>{accountLink.label}</a>}
           {signedIn && <SignOutButton />}
         </nav>}
       </header>

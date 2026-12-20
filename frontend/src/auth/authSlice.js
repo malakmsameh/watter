@@ -28,7 +28,7 @@ export const loginAccount = createAsyncThunk(
         method: 'POST',
         body: credentials,
       })
-      if (data.role !== role) throw new Error('Please check your account type.')
+      if (data?.role !== role) throw new Error('The sign-in response did not contain the expected account. Please try again.')
       return { account: data, account_type: data.role }
     } catch (error) {
       return rejectWithValue(error.message)
@@ -41,6 +41,7 @@ export const fetchCurrentAccount = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const { data } = await apiRequest('/api/v1/session')
+      if (!data?.role) throw new Error('The session response did not contain an account.')
       return { account: data, account_type: data.role }
     } catch (error) {
       return rejectWithValue(error.message)

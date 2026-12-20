@@ -65,11 +65,12 @@ export default function CourseDetailsPage() {
 
   return renderStudentCourseLayout(
       <div className="course-details-shell">
-      <a className="text-link" href="/courses">← {t('backToCatalog')}</a>
+      <a className="text-link" href="/student/courses">← {t('backToCourses')}</a>
       <header className="course-detail-heading">
         <p className="eyebrow">{course.category?.[`name_${locale}`] || course.category?.name || t('musicCourse')}</p>
         <h1>{course.title}</h1>
         <p>{instructor.name || '—'} · {t(`level_${course.level}`, { defaultValue: course.level })}</p>
+        {student && ['active', 'completed'].includes(enrollment?.status) && <CourseChat />}
       </header>
 
       <div className="course-detail-layout">
@@ -137,9 +138,6 @@ export default function CourseDetailsPage() {
               </p>
             )}
             {enrollError && <p className="catalog-error" role="alert">{enrollError}</p>}
-            {student && enrollment && ['active', 'completed'].includes(enrollment.status) && (
-              <CourseChat />
-            )}
             <a className="text-link" href="/courses">{t('backToCatalog')}</a>
           </section>
         </aside>

@@ -26,6 +26,14 @@
   background: var(--wattar-rail);
 }
 
+.student-rail-intro { display: grid; gap: 4px; padding: 16px 10px 10px; }
+.student-rail-intro small { color: var(--wattar-muted); font-size: 12px; }
+.student-rail-intro strong { font-size: 16px; overflow-wrap: anywhere; }
+.student-rail-explore { display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding: 12px; border-radius: 10px; background: var(--wattar-panel); color: var(--wattar-green); font-weight: 700; text-decoration: none; }
+.student-header-location { display: grid; gap: 2px; margin-inline-end: auto; }
+.student-header-location small { color: var(--wattar-muted); font-size: 11px; }
+.student-header-location strong { font-size: 16px; }
+
 .wattar-course-logo {
   display: flex;
   align-items: center;
@@ -116,7 +124,7 @@
 .student-course-app .signout-button { min-height: 40px; border: 1px solid var(--wattar-line); border-radius: 8px; padding: 8px 12px; background: var(--wattar-panel); color: var(--wattar-text); font: inherit; cursor: pointer; }
 .student-course-app .signout-button:hover { border-color: var(--wattar-green); color: var(--wattar-green); }
 
-.student-course-main { min-width: 0; }
+.student-course-main { min-width: 0; height: 100vh; overflow-y: auto; overflow-x: hidden; }
 
 .student-course-header {
   display: flex;

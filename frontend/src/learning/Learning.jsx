@@ -5,6 +5,7 @@ import i18n from '../i18n'
 import { setLearningEditor, setLearningPractice } from '../ui/uiSlice'
 import PracticeKit from './PracticeKit'
 import Piano from './Piano'
+import CourseChat from '../chat/CourseChat'
 import './learning.css'
 
 async function api(path, method = 'GET', body) {
@@ -186,6 +187,7 @@ export default function Learning() {
                 : t('learningCreateLesson')
               : current?.title || t('learningNoLessons')}
           </h1>
+          {!editing && data.role === 'student' && data.has_access && <div className="learning-contact"><span>{data.course.title}</span><CourseChat /></div>}
           {alert}
           {editing ? (
             <Editor />

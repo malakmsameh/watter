@@ -162,6 +162,7 @@ Route::middleware('web')->prefix('v1')->group(function () {
     Route::post('lessons/{lesson}/quizzes/ai/generate', [AiQuizController::class, 'generate'])->middleware('throttle:5,1');
     Route::post('lessons/{lesson}/quizzes/ai/save', [AiQuizController::class, 'save']);
     Route::get('lessons/{lesson}/quizzes', [QuizController::class, 'index']);
+    Route::get('student/quizzes', [QuizController::class, 'studentIndex'])->middleware('auth:sanctum');
     Route::post('lessons/{lesson}/quizzes', [QuizController::class, 'store']);
     Route::get('quizzes/{quiz}', [QuizController::class, 'show']);
     Route::put('quizzes/{quiz}', [QuizController::class, 'update']);
@@ -246,7 +247,6 @@ Route::middleware('web')->prefix('v1')->group(function () {
         Route::get('certificates/{certificate}/document', [CertificateController::class, 'document']);
         Route::get('certificates/{certificate}', [CertificateController::class, 'show']);
         Route::get('instructors/{instructor}/certificates', [CertificateController::class, 'instructorIndex']);
-        Route::post('certificates', [CertificateController::class, 'store']);
     });
 });
 

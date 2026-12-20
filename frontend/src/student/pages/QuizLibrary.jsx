@@ -28,6 +28,7 @@ export default function QuizLibrary() {
   const [error, setError] = useState('')
   const isCourse = section === 'courses' && id
   const isLesson = section === 'lessons' && id
+  const isExams = section === 'exams'
 
   useEffect(() => {
     let active = true
@@ -45,6 +46,8 @@ export default function QuizLibrary() {
           const lesson = apiData(await apiRequest('/api/v1/lessons/' + id))
           heading = lesson.title
           parent = lesson.course_id
+        } else if (isExams) {
+          records = await loadAllPages('/api/v1/student/quizzes')
         } else {
           const enrollments = await loadAllPages('/api/v1/enrollments')
           records = enrollments.filter(item => item.status === 'active' || item.status === 'completed').map(item => item.course)
@@ -63,12 +66,18 @@ export default function QuizLibrary() {
     }
     void load()
     return () => { active = false }
-  }, [id, isCourse, isLesson, i18n.resolvedLanguage])
+  }, [id, isCourse, isLesson, isExams, i18n.resolvedLanguage])
 
   let heading = t('student.available')
   let label = t('student.openCourse')
   let href = '/student/courses/'
   let empty = t('student.noCourses')
+  if (isExams) {
+    heading = t('student.exams')
+    label = t('student.applyQuiz')
+    href = '/student/quizzes/'
+    empty = t('noQuizzesYet')
+  }
   if (isCourse) {
     heading = title || t('student.lessons')
     label = t('student.openLesson')
@@ -76,20 +85,20 @@ export default function QuizLibrary() {
     empty = t('student.noLessons')
   } else if (isLesson) {
     heading = title || t('quizzes')
-    label = t('student.viewQuiz')
+    label = t('student.applyQuiz')
     href = '/student/quizzes/'
     empty = t('noQuizzesYet')
   }
   return <>
     {(isCourse || isLesson) && <a className="student-back" href={courseId ? '/student/courses/' + courseId : '/student/quizzes'}>{t('student.back')}</a>}
     <h1 dir="auto">{heading}</h1>
-    <p className="student-muted">{isCourse ? t('student.chooseLesson') : isLesson ? t('student.chooseQuiz') : t('student.chooseCourse')}</p>
+    <p className="student-muted">{isCourse ? t('student.chooseLesson') : isLesson || isExams ? t('student.chooseQuiz') : t('student.chooseCourse')}</p>
     {loading && <p role="status">{t('student.loading')}</p>}
     {error && <div className="student-error" role="alert">{error} <button className="student-button" onClick={() => window.location.reload()}>{t('tryAgain')}</button></div>}
     {!loading && !error && items.length === 0 && <p className="student-card">{empty}</p>}
     {!error && <div className="student-grid">{items.map(item => <article key={item.id} className="student-card student-list-card">
       <h2 dir="auto">{item.title}</h2>
-      {isLesson && <><dl className="student-facts">
+      {(isLesson || isExams) && <><dl className="student-facts">
         <div><dt>{t('totalMarks')}</dt><dd>{item.total_marks}</dd></div>
         <div><dt>{t('passingScore')}</dt><dd>{item.passing_score}%</dd></div>
         <div><dt>{t('student.duration')}</dt><dd>{item.time_limit ? t('student.minutes', { count: item.time_limit }) : t('quizUnlimited')}</dd></div>

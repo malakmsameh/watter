@@ -4,7 +4,7 @@ import { apiData, apiRequest } from '../api/client'
 export const fetchInstructorDashboard = createAsyncThunk('instructor/fetchDashboard', async (_, { rejectWithValue }) => {
   try {
     const account = apiData(await apiRequest('/api/v1/session'))
-    if (account.role !== 'instructor') throw new Error('Sign in with an instructor account to open this page.')
+    if (account?.role !== 'instructor') throw new Error('Sign in with an instructor account to open this page.')
     if (account.approval_status !== 'approved' || account.status !== 'active') {
       throw new Error('Your instructor account must be approved and active to open this page.')
     }
@@ -34,7 +34,7 @@ export const fetchInstructorStudents = createAsyncThunk('instructor/fetchStudent
 export const fetchInstructorApplication = createAsyncThunk('instructor/fetchApplication', async (_, { rejectWithValue }) => {
   try {
     const account = apiData(await apiRequest('/api/v1/session'))
-    if (account.role !== 'instructor') throw new Error('Sign in with an instructor account to view this page.')
+    if (account?.role !== 'instructor') throw new Error('Sign in with an instructor account to view this page.')
     return account
   } catch (error) {
     return rejectWithValue(error.message || 'Unable to load your application status.')
@@ -53,7 +53,7 @@ export const updateInstructorProfile = createAsyncThunk('instructor/updateProfil
 export const fetchInstructorProfile = createAsyncThunk('instructor/fetchProfile', async (_, { rejectWithValue }) => {
   try {
     const session = apiData(await apiRequest('/api/v1/session'))
-    if (session.role !== 'instructor') throw new Error('Sign in with an instructor account to open settings.')
+    if (session?.role !== 'instructor') throw new Error('Sign in with an instructor account to open settings.')
     if (session.approval_status !== 'approved' || session.status !== 'active') {
       throw new Error('Your instructor account must be approved and active to open settings.')
     }

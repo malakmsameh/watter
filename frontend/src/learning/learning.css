@@ -342,3 +342,5 @@
   opacity: 1;
   background: #dffb65;
 }
+.learning-contact { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin: 12px 0 20px; }
+.learning-contact > span { font-weight: 700; }

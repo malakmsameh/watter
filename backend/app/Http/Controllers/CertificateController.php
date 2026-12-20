@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Certificate;
-use App\Models\Enrollment;
 use App\Models\Instructor;
 use App\Models\User;
 use App\Support\AccountContext;
@@ -34,6 +33,15 @@ class CertificateController extends Controller
     {
         $account = $this->activeAccount();
         abort_unless(AccountContext::type() === 'admin' || (AccountContext::type() === 'student' && $account->id === $student->id), 403, 'You can only access your own certificates.');
+        // Give previously completed students their certificate on their next visit.
+        $completedWithoutCertificate = $student->enrollments()
+            ->whereIn('status', ['active', 'completed'])
+            ->whereHas('progress', fn ($query) => $query->where('is_completed', true))
+            ->whereDoesntHave('certificate')
+            ->get();
+        foreach ($completedWithoutCertificate as $enrollment) {
+            $enrollment->issueCertificate();
+        }
         $certificates = Certificate::whereHas('enrollment', fn ($q) => $q->where('user_id', $student->id))
             ->with('enrollment.course:id,title')->latest('issued_at')->get();
 
@@ -56,22 +64,6 @@ class CertificateController extends Controller
             ->with(['enrollment.user:id,name', 'enrollment.course:id,title'])->get();
 
         return ApiResponse::success($certificates);
-    }
-
-    public function store(Request $request): JsonResponse
-    {
-        $account = $this->activeAccount();
-        $validated = $request->validate(['enrollment_id' => ['required', 'integer']]);
-        $enrollment = Enrollment::with('course')->findOrFail($validated['enrollment_id']);
-        $allowed = AccountContext::type() === 'instructor' && $account->approval_status === 'approved'
-            && $account->id === $enrollment->course->instructor_id;
-        abort_unless($allowed, 403, 'You cannot issue a certificate for this enrollment.');
-
-        // A retry returns the existing certificate, never a second one.
-        $certificate = $enrollment->issueCertificate();
-        abort_unless($certificate, 422, 'Complete all required lessons and pass every published quiz first.');
-
-        return ApiResponse::success($certificate, 'Certificate available.', $certificate->wasRecentlyCreated ? 201 : 200);
     }
 
     public function document(Request $request, Certificate $certificate): Response

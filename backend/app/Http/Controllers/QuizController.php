@@ -12,6 +12,24 @@ use Illuminate\Http\Request;
 
 class QuizController extends Controller
 {
+    public function studentIndex(Request $request): JsonResponse
+    {
+        $student = QuizAccess::student();
+        $filters = $request->validate([
+            'per_page' => ['sometimes', 'integer', 'min:1', 'max:100'],
+            'page' => ['sometimes', 'integer', 'min:1'],
+        ]);
+        $quizzes = Quiz::query()->where('status', 'published')
+            ->whereHas('lesson', fn ($lesson) => $lesson->where('status', 'published')
+                ->whereHas('course', fn ($course) => $course->where('status', 'published')
+                    ->whereHas('enrollments', fn ($enrollment) => $enrollment
+                        ->where('user_id', $student->id)->whereIn('status', ['active', 'completed']))))
+            ->withCount('questions')->orderBy('id')
+            ->paginate($filters['per_page'] ?? 20);
+
+        return ApiResponse::paginated($quizzes);
+    }
+
     public function index(Request $request, Lesson $lesson): JsonResponse
     {
         $query = $lesson->quizzes()->withCount('questions')->orderBy('id');

@@ -65,22 +65,6 @@ export default function StudentManager() {
     }
   }
 
-  async function issueCertificate(enrollment) {
-    if (!window.confirm(t('cert.confirmIssue', { name: enrollment.user?.name }))) return
-    setSaving(true)
-    setError('')
-    setNotice('')
-    try {
-      await apiRequest('/api/v1/certificates', { method: 'POST', body: { enrollment_id: enrollment.id } })
-      await loadStudents()
-      setNotice(t('cert.issuedNotice'))
-    } catch (requestError) {
-      setError(requestError.message)
-    } finally {
-      setSaving(false)
-    }
-  }
-
   return (
     <section className="course-subsection">
       <div className="subsection-heading"><div><p className="eyebrow">{course.title}</p><h3>{t('courseStudents')}</h3></div><span className="section-count">{pages.total} {t('students')}</span></div>
@@ -97,7 +81,6 @@ export default function StudentManager() {
             <a href={'/certificates/verify?number=' + encodeURIComponent(enrollment.certificate.certificate_number)}><bdi>{enrollment.certificate.certificate_number}</bdi></a>
           </> : t(enrollment.certificate_eligible ? 'cert.eligible' : 'cert.notEligible')}
         </td><td>
-          <button className="button" type="button" disabled={saving || !enrollment.certificate_eligible || Boolean(enrollment.certificate)} onClick={() => void issueCertificate(enrollment)}>{t('cert.issue')}</button>
           {!['blocked', 'completed'].includes(enrollment.status) && <button className="button button-reject" type="button" disabled={saving} onClick={() => void blockStudent(enrollment)}>{t('blockStudent')}</button>}</td></tr>)}</tbody></table></div>
       )}
       {renderPagination(pages.current_page, pages.last_page, pages.total, setPage, t)}

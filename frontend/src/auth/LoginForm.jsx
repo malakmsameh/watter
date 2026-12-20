@@ -37,7 +37,7 @@ export default function LoginForm() {
     try {
       await apiRequest('/api/preferences/locale')
       const session = apiData(await apiRequest(`/api/v1/auth/${role}/login`, { method: 'POST', body: { email, password } }))
-      if (session.role !== role) throw new Error(t('loginRoleMismatch'))
+      if (session?.role !== role) throw new Error(t('loginRoleMismatch'))
       window.location.assign(dashboardUrl)
     } catch (requestError) {
       setError(requestError.message)

@@ -24,7 +24,7 @@ export function renderAdminLayout(content, title, layout, t) {
       <div className="instructor-settings"><InstructorHeaderTools /></div>
       <header className="workspace-topbar dashboard-topbar">
         <div className="breadcrumb"><span>{t('administration')}</span><span aria-hidden="true">/</span><strong>{t(title)}</strong></div>
-        <div className="topbar-actions"><a className="role-switch" href="/instructor">{t('instructorDashboard')} <span aria-hidden="true">↗</span></a><InstructorThemeToggle /><SignOutButton /><span className="avatar avatar-admin" aria-label={t('administration')}>{account.name?.slice(0, 1) || 'A'}</span></div>
+        <div className="topbar-actions"><InstructorThemeToggle /><SignOutButton /><span className="avatar avatar-admin" aria-label={t('administration')}>{account.name?.slice(0, 1) || 'A'}</span></div>
       </header>
       <div className="workspace-content dashboard-content">{content}</div>
     </main>
