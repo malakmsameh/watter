@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import i18n from '../i18n'
+import { apiRequest } from '../api/client'
 import { setLearningEditor, setLearningPractice } from '../ui/uiSlice'
 import PracticeKit from './PracticeKit'
 import Piano from './Piano'
@@ -9,41 +10,8 @@ import CourseChat from '../chat/CourseChat'
 import './learning.css'
 
 async function api(path, method = 'GET', body) {
-  const token = document.cookie
-    .split('; ')
-    .find((s) => s.startsWith('XSRF-TOKEN='))
-    ?.slice(11)
-  const headers = {
-    Accept: 'application/json',
-    'Accept-Language': i18n.resolvedLanguage || document.documentElement.lang || 'ar',
-    'X-Locale': i18n.resolvedLanguage || document.documentElement.lang || 'ar',
-    'X-XSRF-TOKEN': decodeURIComponent(token || ''),
-  }
-  if (body && !(body instanceof FormData)) {
-    headers['Content-Type'] = 'application/json'
-    body = JSON.stringify(body)
-  }
-  const response = await fetch('/api/v1/' + path, {
-    method,
-    headers,
-    body,
-    cache: 'no-store',
-  })
-  if (response.status === 401)
-    throw new SessionRequired()
-  const result = await response.json()
-  if (!response.ok)
-    throw Error(
-      Object.values(result.errors || {})
-        .flat()
-        .join(' ') ||
-        result.message ||
-        i18n.t('learningRequestFailed'),
-    )
-  return result
+  return apiRequest('/api/v1/' + path, { method, body })
 }
-
-class SessionRequired extends Error {}
 
 async function allLessons(course) {
   const items = []
@@ -97,7 +65,7 @@ export default function Learning() {
     }
     load().catch((e) => {
       if (!ignore) {
-        if (e instanceof SessionRequired) setSignedOut(true)
+        if (e.status === 401) setSignedOut(true)
         else setError(e.message)
       }
     })
@@ -118,7 +86,7 @@ export default function Learning() {
       await action()
       refresh((n) => n + 1)
     } catch (e) {
-      if (e instanceof SessionRequired) setSignedOut(true)
+      if (e.status === 401) setSignedOut(true)
       else setError(e.message)
     } finally {
       setBusy(false)

@@ -41,7 +41,10 @@ class AiQuizController extends Controller
         }
 
         $lessons = $query->get();
-        abort_if($lessons->isEmpty() || $lessons->count() !== count($input['lesson_ids'] ?? ($input['scope'] === 'current_lesson' ? [$lesson->id] : $lessons->all())), 422, 'Choose lessons from this course.');
+        abort_if($lessons->isEmpty(), 422, 'Choose lessons from this course.');
+        if ($input['scope'] === 'selected_lessons') {
+            abort_if($lessons->count() !== count($input['lesson_ids']), 422, 'Choose lessons from this course.');
+        }
         abort_if($input['scope'] === 'course' && $lessons->count() > 20, 422, 'This course has more than 20 lessons. Select up to 10 lessons for quiz generation.');
 
         $lessonContent = $lessons->map(fn (Lesson $item) => [

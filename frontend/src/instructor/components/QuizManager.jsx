@@ -3,167 +3,11 @@ import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { apiData, apiRequest } from '../../api/client'
 import { renderPagination } from '../../components/Pagination'
+import { blankQuiz, blankQuestion, quizFields, quizBody, ordered, questionBody, optionBody, renderQuizFields, emptyPages } from './QuizForms'
+import QuestionEditor from './QuestionEditor'
+import AiQuizGenerator from './AiQuizGenerator'
+import QuizGradebook from './QuizGradebook'
 import { clearQuizWorkspace } from '../../ui/uiSlice'
-
-const questionTypes = ['multiple_choice', 'true_false', 'short_answer']
-const emptyPages = { current_page: 1, last_page: 1, total: 0 }
-const blankQuiz = () => ({ title: '', description: '', passing_score: 70, total_marks: 10, time_limit: 15, max_attempts: '' })
-const option = (option_text = '', is_correct = false) => ({ option_text, is_correct })
-const blankQuestion = () => ({ question_text: '', question_type: 'multiple_choice', difficulty: 'medium', marks: 1, explanation: '', options: [option('', true), option()] })
-const quizFields = (quiz) => ({ title: quiz.title, description: quiz.description || '', passing_score: quiz.passing_score, total_marks: quiz.total_marks, time_limit: quiz.time_limit ?? '', max_attempts: quiz.max_attempts ?? '' })
-const nullableNumber = (value) => value === '' || value == null ? null : Number(value)
-const quizBody = (form) => ({ title: form.title.trim(), description: form.description.trim(), passing_score: Number(form.passing_score), total_marks: Number(form.total_marks), time_limit: nullableNumber(form.time_limit), max_attempts: nullableNumber(form.max_attempts) })
-const ordered = (items) => [...items].sort((a, b) => a.order - b.order)
-const questionBody = (question) => ({ question_text: question.question_text.trim(), question_type: question.question_type, difficulty: question.difficulty || 'medium', marks: Number(question.marks), explanation: question.explanation?.trim() || null })
-const optionBody = (choice) => ({ option_text: choice.option_text.trim(), is_correct: Boolean(choice.is_correct) })
-
-function renderQuizFields(form, onChange, disabled, t) {
-  const update = (key, value) => onChange({ ...form, [key]: value })
-  return <fieldset className="quiz-fieldset" disabled={disabled}>
-    <label className="field"><span>{t('quizTitle')}</span><input required maxLength={255} value={form.title} onChange={(e) => update('title', e.target.value)} /></label>
-    <label className="field"><span>{t('description')}</span><textarea rows="2" value={form.description} onChange={(e) => update('description', e.target.value)} /></label>
-    <div className="form-grid form-grid-compact">
-      <label className="field"><span>{t('passingScore')} (%)</span><input required type="number" min="0" max="100" step="1" value={form.passing_score} onChange={(e) => update('passing_score', e.target.value)} /></label>
-      <label className="field"><span>{t('totalMarks')}</span><input required type="number" min="1" step="1" value={form.total_marks} onChange={(e) => update('total_marks', e.target.value)} /></label>
-      <label className="field"><span>{t('quizTimeLimit')}</span><input type="number" min="1" max="525600" step="1" placeholder={t('quizUnlimited')} value={form.time_limit} onChange={(e) => update('time_limit', e.target.value)} /></label>
-      <label className="field"><span>{t('quizMaxAttempts')}</span><input type="number" min="1" max="100000" step="1" placeholder={t('quizUnlimited')} value={form.max_attempts} onChange={(e) => update('max_attempts', e.target.value)} /></label>
-    </div>
-    <p className="muted-note">{t('quizUnlimitedHint')}</p>
-  </fieldset>
-}
-
-function renderQuestionFields(question, onChange, disabled, name, t) {
-  const update = (key, value) => onChange({ ...question, [key]: value })
-  const choices = question.options || []
-  const short = question.question_type === 'short_answer'
-  const multiple = question.question_type === 'multiple_choice'
-  function changeType(type) {
-    if (type === question.question_type) return
-    let next = [option('', true), option()]
-    if (type === 'short_answer') next = [option('', true)]
-    if (type === 'true_false') next = [option(t('quizTrue'), true), option(t('quizFalse'))]
-    onChange({ ...question, question_type: type, options: next })
-  }
-  function updateChoice(index, text) {
-    update('options', choices.map((choice, i) => i === index ? { ...choice, option_text: text } : choice))
-  }
-  function chooseCorrect(index) {
-    update('options', choices.map((choice, i) => ({ ...choice, is_correct: i === index })))
-  }
-  function removeChoice(index) {
-    const next = choices.filter((_, i) => i !== index)
-    if (!next.some((choice) => choice.is_correct) && next.length) next[0] = { ...next[0], is_correct: true }
-    update('options', next)
-  }
-  return <fieldset className="quiz-fieldset" disabled={disabled}>
-    <label className="field"><span>{t('questionText')}</span><textarea required rows="2" value={question.question_text} onChange={(e) => update('question_text', e.target.value)} /></label>
-    <div className="form-grid form-grid-compact">
-      <label className="field"><span>{t('quizQuestionType')}</span><select value={question.question_type} onChange={(e) => changeType(e.target.value)}>{questionTypes.map((type) => <option key={type} value={type}>{t(`quizType_${type}`)}</option>)}</select></label>
-      <label className="field"><span>{t('quizAiDifficulty')}</span><select value={question.difficulty || 'medium'} onChange={(e) => update('difficulty', e.target.value)}><option value="easy">{t('quizDifficulty_easy')}</option><option value="medium">{t('quizDifficulty_medium')}</option><option value="hard">{t('quizDifficulty_hard')}</option></select></label>
-      <label className="field"><span>{t('marks')}</span><input type="number" required min="1" step="1" value={question.marks} onChange={(e) => update('marks', e.target.value)} /></label>
-    </div>
-    <div className="section-heading quiz-options-heading"><strong>{short ? t('correctAnswer') : t('quizAnswerOptions')}</strong>{multiple && <button className="text-button" type="button" onClick={() => update('options', [...choices, option()])}>{t('addOption')}</button>}</div>
-    {short && <p className="muted-note">{t('quizShortHint')}</p>}
-    {choices.map((choice, index) => <div className={`option-edit-row quiz-option ${choice.is_correct ? 'quiz-option-correct' : ''}`} key={choice.id ?? `new-${index}`}>
-      <input required maxLength={1000} aria-label={short ? t('correctAnswer') : t('optionNumber', { number: index + 1 })} placeholder={short ? t('correctAnswer') : t('optionNumber', { number: index + 1 })} value={choice.option_text} onChange={(e) => updateChoice(index, e.target.value)} />
-      {!short && <label><input type="radio" name={`correct-${name}`} checked={Boolean(choice.is_correct)} onChange={() => chooseCorrect(index)} /> {t('correctAnswer')}</label>}
-      {multiple && choices.length > 2 && <button className="text-button danger-text" type="button" onClick={() => removeChoice(index)}>{t('delete')}</button>}
-    </div>)}
-    {!short && <p className="muted-note">{t('quizOneCorrectHint')}</p>}
-    <label className="field"><span>{t('quizExplanation')}</span><textarea rows="2" value={question.explanation || ''} onChange={(e) => update('explanation', e.target.value)} /></label>
-  </fieldset>
-}
-
-function renderAiQuizForm(lesson, lessons, form, onChange, onSubmit, loading, onCancel, t) {
-  const availableLessons = [...new Map([lesson, ...lessons].map((item) => [item.id, item])).values()]
-  const update = (key, value) => onChange({ ...form, [key]: value })
-  const toggleLesson = (lessonId) => {
-    const selected = form.lesson_ids.includes(lessonId)
-    update('lesson_ids', selected
-      ? form.lesson_ids.filter((id) => id !== lessonId)
-      : [...form.lesson_ids, lessonId])
-  }
-  const toggleQuestionType = (type) => {
-    const selected = form.question_types.includes(type)
-    update('question_types', selected
-      ? form.question_types.filter((item) => item !== type)
-      : [...form.question_types, type])
-  }
-
-  return <form className="compact-form quiz-ai-form" onSubmit={onSubmit}>
-    <h4>{t('quizAiGenerate')}</h4>
-    <label className="field"><span>{t('quizAiScope')}</span><select value={form.scope} onChange={(event) => update('scope', event.target.value)}>
-      <option value="current_lesson">{t('quizAiCurrentLesson')}</option>
-      <option value="selected_lessons">{t('quizAiSelectedLessons')}</option>
-      <option value="course">{t('quizAiWholeCourse')}</option>
-    </select></label>
-    {form.scope === 'selected_lessons' && <fieldset className="quiz-ai-lessons">
-      <legend>{t('quizAiChooseLessons')}</legend>
-      {availableLessons.map((item) => <label key={item.id}><input type="checkbox" checked={form.lesson_ids.includes(item.id)} onChange={() => toggleLesson(item.id)} /> {item.title}</label>)}
-    </fieldset>}
-    <label className="field"><span>{t('quizTitle')}</span><input maxLength="255" value={form.title} onChange={(event) => update('title', event.target.value)} placeholder={t('quizAiTitleOptional')} /></label>
-    <div className="form-grid form-grid-compact">
-      <label className="field"><span>{t('quizAiQuestionCount')}</span><input type="number" min="2" max="15" value={form.question_count} onChange={(event) => update('question_count', Number(event.target.value))} /></label>
-      <label className="field"><span>{t('quizAiDifficulty')}</span><select value={form.difficulty} onChange={(event) => update('difficulty', event.target.value)}><option value="easy">{t('quizDifficulty_easy')}</option><option value="medium">{t('quizDifficulty_medium')}</option><option value="hard">{t('quizDifficulty_hard')}</option></select></label>
-      <label className="field"><span>{t('quizAiLanguage')}</span><select value={form.locale} onChange={(event) => update('locale', event.target.value)}><option value="ar">{t('quizAiArabic')}</option><option value="en">{t('quizAiEnglish')}</option></select></label>
-    </div>
-    <fieldset className="quiz-ai-types">
-      <legend>{t('quizAiQuestionTypes')}</legend>
-      {questionTypes.map((type) => <label key={type}><input type="checkbox" checked={form.question_types.includes(type)} onChange={() => toggleQuestionType(type)} /> {t(`quizType_${type}`)}</label>)}
-    </fieldset>
-    <label className="field"><span>{t('quizAiInstructions')}</span><textarea rows="2" maxLength="1000" value={form.instructions} onChange={(event) => update('instructions', event.target.value)} placeholder={t('quizAiInstructionsHint')} /></label>
-    <p className="muted-note">{t('quizAiReviewNotice')}</p>
-    <div className="quiz-action-row">
-      <button className="button button-primary" disabled={loading || (form.scope === 'selected_lessons' && form.lesson_ids.length === 0) || form.question_types.length === 0}>{loading ? t('quizAiGenerating') : t('quizAiGenerate')}</button>
-      <button className="button button-outline" type="button" disabled={loading} onClick={onCancel}>{t('cancel')}</button>
-    </div>
-  </form>
-}
-
-function renderAiQuizReview(preview, onChange, onSave, onCancel, onRegenerate, regenerating, saving, t) {
-  const replaceQuestion = (index, question) => onChange({ ...preview, questions: preview.questions.map((item, i) => i === index ? question : item) })
-  const moveQuestion = (index, direction) => {
-    const next = [...preview.questions]
-    const target = index + direction
-    if (target < 0 || target >= next.length) return
-    ;[next[index], next[target]] = [next[target], next[index]]
-    onChange({ ...preview, questions: next })
-  }
-
-  return <section className="compact-form quiz-ai-review">
-    <h4>{t('quizAiReview')}</h4>
-    <label className="field"><span>{t('quizTitle')}</span><input required maxLength="255" value={preview.title} onChange={(event) => onChange({ ...preview, title: event.target.value })} /></label>
-    <label className="field"><span>{t('description')}</span><textarea rows="2" value={preview.description} onChange={(event) => onChange({ ...preview, description: event.target.value })} /></label>
-    {preview.questions.map((question, index) => <article className="question-card quiz-ai-question" key={`preview-${index}`}>
-      <div className="section-heading"><strong>{t('quizQuestionNumber', { number: index + 1 })}</strong><div className="quiz-action-row">
-        <button type="button" className="text-button" disabled={regenerating || saving} onClick={() => onRegenerate(index)}>{t('quizAiRegenerateQuestion')}</button>
-        <button type="button" className="text-button" disabled={index === 0 || saving} onClick={() => moveQuestion(index, -1)}>{t('quizMoveUp')}</button>
-        <button type="button" className="text-button" disabled={index === preview.questions.length - 1 || saving} onClick={() => moveQuestion(index, 1)}>{t('quizMoveDown')}</button>
-        <button type="button" className="text-button danger-text" disabled={saving} onClick={() => onChange({ ...preview, questions: preview.questions.filter((_, i) => i !== index) })}>{t('delete')}</button>
-      </div></div>
-      {renderQuestionFields(question, (updated) => replaceQuestion(index, updated), regenerating || saving, `ai-${index}`, t)}
-    </article>)}
-    <div className="quiz-action-row">
-      <button type="button" className="button button-outline" disabled={saving} onClick={() => onChange({ ...preview, questions: [...preview.questions, blankQuestion()] })}>+ {t('quizAiAddQuestion')}</button>
-      <button type="button" className="button button-primary" disabled={saving || regenerating || preview.questions.length < 2 || !preview.title.trim()} onClick={onSave}>{saving ? t('saving') : t('quizAiSaveDraft')}</button>
-      <button type="button" className="button button-outline" disabled={saving || regenerating} onClick={onCancel}>{t('quizAiDiscardPreview')}</button>
-    </div>
-  </section>
-}
-
-function renderGradebook(grades, pages, loading, error, onPageChange, onRefresh, disabled, t, i18n) {
-  const formatDate = (value) => value ? new Date(value).toLocaleString(i18n.language === 'ar' ? 'ar' : 'en', { dateStyle: 'short', timeStyle: 'short' }) : '—'
-  return <section className="compact-form quiz-gradebook" id="quiz-gradebook">
-    <div className="section-heading"><h4>{t('quizGradebook')}</h4><button className="button button-outline" type="button" disabled={loading || disabled} onClick={onRefresh}>{t('refresh')}</button></div>
-    {error && <p className="form-error" role="alert">{error}</p>}
-    {loading ? <p className="muted-note" role="status">{t('loadingRecords')}</p> : !error && (grades.length === 0 ? <p className="muted-note">{t('quizNoAttempts')}</p> : <div className="table-wrap"><table className="dashboard-table quiz-grade-table"><thead><tr>
-      <th scope="col">{t('student')}</th><th scope="col">{t('quizAttempt')}</th><th scope="col">{t('quizScore')}</th><th scope="col">{t('quizPercentage')}</th><th scope="col">{t('quizResult')}</th><th scope="col">{t('quizAttemptStatus')}</th><th scope="col">{t('quizStarted')}</th><th scope="col">{t('quizSubmitted')}</th>
-    </tr></thead><tbody>{grades.map((attempt) => <tr key={attempt.id}>
-      <td>{attempt.student?.name ?? `#${attempt.user_id}`}</td><td>{attempt.attempt_number}</td><td>{attempt.score == null ? '—' : `${attempt.score} / ${attempt.total_marks}`}</td><td>{attempt.percentage == null ? '—' : `${attempt.percentage}%`}</td><td>{attempt.passed == null ? '—' : t(attempt.passed ? 'quizPassed' : 'quizFailed')}</td><td>{t(`quizAttempt_${attempt.status}`, { defaultValue: attempt.status })}</td><td>{formatDate(attempt.started_at)}</td><td>{formatDate(attempt.submitted_at)}</td>
-    </tr>)}</tbody></table></div>)}
-    {!error && renderPagination(pages.current_page, pages.last_page, pages.total, onPageChange, t)}
-  </section>
-}
 
 export default function QuizManager() {
   const { t, i18n } = useTranslation()
@@ -183,16 +27,6 @@ export default function QuizManager() {
   const [gradeLoading, setGradeLoading] = useState(false)
   const [gradeError, setGradeError] = useState('')
   const [saving, setSaving] = useState(false)
-  const [aiOpen, setAiOpen] = useState(false)
-  const [aiLoading, setAiLoading] = useState(false)
-  const [aiSaving, setAiSaving] = useState(false)
-  const [aiRegenerating, setAiRegenerating] = useState(false)
-  const [aiPreview, setAiPreview] = useState(null)
-  const [aiForm, setAiForm] = useState(() => ({
-    scope: 'current_lesson', lesson_ids: [lesson.id], title: '', question_count: 5,
-    difficulty: 'medium', question_types: ['multiple_choice'],
-    locale: i18n.resolvedLanguage === 'en' ? 'en' : 'ar', instructions: '',
-  }))
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -227,88 +61,18 @@ export default function QuizManager() {
   }, [lesson.id])
 
   useEffect(() => {
-    if (!metadataDirty && !questionDirty && !aiPreview) return
+    if (!metadataDirty && !questionDirty) return
     function warn(event) {
       event.preventDefault()
       event.returnValue = ''
     }
     window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
-  }, [metadataDirty, questionDirty, aiPreview])
+  }, [metadataDirty, questionDirty])
 
-  function aiRequestBody(questionCount = aiForm.question_count, questionTypes = aiForm.question_types, difficulty = aiForm.difficulty) {
-    return {
-      scope: aiForm.scope,
-      lesson_ids: aiForm.scope === 'selected_lessons' ? aiForm.lesson_ids : undefined,
-      title: aiForm.title,
-      question_count: Number(questionCount),
-      difficulty,
-      question_types: questionTypes,
-      locale: aiForm.locale,
-      instructions: aiForm.instructions,
-    }
-  }
-
-  async function generateAiQuiz(event) {
-    event.preventDefault()
-    if (!aiForm.question_types.length || (aiForm.scope === 'selected_lessons' && !aiForm.lesson_ids.length)) {
-      setError(t('quizAiSelectRequirements'))
-      return
-    }
-    setError('')
-    setNotice('')
-    setAiLoading(true)
-    try {
-      const result = apiData(await apiRequest(`/api/v1/lessons/${lesson.id}/quizzes/ai/generate`, {
-        method: 'POST', body: aiRequestBody(),
-      }))
-      setAiPreview(result.preview)
-    } catch (requestError) {
-      setError(requestError.message)
-    } finally {
-      setAiLoading(false)
-    }
-  }
-
-  async function regenerateAiQuestion(index) {
-    const current = aiPreview?.questions[index]
-    if (!current) return
-    setError('')
-    setAiRegenerating(true)
-    try {
-      const result = apiData(await apiRequest(`/api/v1/lessons/${lesson.id}/quizzes/ai/generate`, {
-        method: 'POST', body: aiRequestBody(1, [current.question_type], current.difficulty || aiForm.difficulty),
-      }))
-      setAiPreview((preview) => ({
-        ...preview,
-        questions: preview.questions.map((question, i) => i === index ? result.preview.questions[0] : question),
-      }))
-    } catch (requestError) {
-      setError(requestError.message)
-    } finally {
-      setAiRegenerating(false)
-    }
-  }
-
-  async function saveAiDraft() {
-    setError('')
-    setNotice('')
-    setAiSaving(true)
-    try {
-      const created = apiData(await apiRequest(`/api/v1/lessons/${lesson.id}/quizzes/ai/save`, {
-        method: 'POST',
-        body: { ...aiPreview, passing_score: 70, time_limit: null },
-      }))
-      setAiPreview(null)
-      setAiOpen(false)
-      await loadQuizzes(quizList?.current_page || 1)
-      await openQuiz(created)
-      setNotice(t('quizAiSaved'))
-    } catch (requestError) {
-      setError(requestError.message)
-    } finally {
-      setAiSaving(false)
-    }
+  async function handleAiSaved(created) {
+    await openQuiz(created)
+    setNotice(t('quizAiSaved'))
   }
 
   async function loadGrades(quizId, page = 1) {
@@ -561,13 +325,7 @@ export default function QuizManager() {
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="quiz-notice" role="status">{notice}</p>}
     {!selectedQuiz ? <>
-      <div className="quiz-ai-toolbar">
-        <div><strong>{t('quizAiGenerate')}</strong><p className="muted-note">{t('quizAiHelp', { course: course?.title || '' })}</p></div>
-        <button type="button" className="button button-outline" disabled={aiLoading || aiSaving} aria-expanded={aiOpen} onClick={() => setAiOpen((open) => !open)}>{aiOpen ? t('cancel') : t('quizAiGenerate')}</button>
-      </div>
-      {aiOpen && !aiPreview && renderAiQuizForm(lesson, lessons, aiForm, setAiForm, generateAiQuiz, aiLoading, () => setAiOpen(false), t)}
-      {aiLoading && <p className="muted-note" role="status">{t('quizAiGenerating')}</p>}
-      {aiPreview && renderAiQuizReview(aiPreview, setAiPreview, saveAiDraft, () => setAiPreview(null), regenerateAiQuestion, aiRegenerating, aiSaving, t)}
+      <AiQuizGenerator lesson={lesson} lessons={lessons} course={course} t={t} i18n={i18n} onSaved={handleAiSaved} />
       {!quizList && !error && <p className="muted-note" role="status">{t('loadingQuizzes')}</p>}
       {quizList?.data.length === 0 && <p className="muted-note">{t('noQuizzesYet')}</p>}
       <div className="quiz-list">{quizList?.data.map(quiz => <button className="quiz-list-item" key={quiz.id} type="button" disabled={saving} onClick={() => openQuiz(quiz)}><span><strong>{quiz.title}</strong><small>{t('status_' + quiz.status)} · {quiz.questions_count} {t('questions')}</small></span><span aria-hidden="true">›</span></button>)}</div>
@@ -589,7 +347,7 @@ export default function QuizManager() {
       </form>
       {canEditQuestions && <form id="quiz-question-editor" className="compact-form" onSubmit={saveQuestion}>
         <h4>{editingQuestion ? t('edit') + ' ' + t('questionText') : t('quizAddQuestion')}</h4>
-        {renderQuestionFields(questionForm, setQuestionForm, saving, 'question', t)}
+        <QuestionEditor question={questionForm} onChange={setQuestionForm} disabled={saving} name="question" t={t} />
         <div className="quiz-action-row">
           <button className="button button-primary" disabled={saving}>{saving ? t('saving') : t('saveQuestion')}</button>
           {(editingQuestion || questionDirty) && <button className="button button-outline" type="button" disabled={saving} onClick={clearQuestionForm}>{t('cancel')}</button>}
@@ -611,7 +369,7 @@ export default function QuizManager() {
           </div>
         </article>)}
       </div>
-      {renderGradebook(gradebook?.data || [], gradePages, gradeLoading, gradeError, (page) => loadGrades(selectedQuiz.id, page), () => loadGrades(selectedQuiz.id, gradePages.current_page), saving, t, i18n)}
+      <QuizGradebook grades={gradebook?.data || []} pages={gradePages} loading={gradeLoading} error={gradeError} onPageChange={(page) => loadGrades(selectedQuiz.id, page)} onRefresh={() => loadGrades(selectedQuiz.id, gradePages.current_page)} disabled={saving} t={t} i18n={i18n} />
     </>}
   </div>
 }
