@@ -2,10 +2,9 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDispatch, useSelector } from 'react-redux'
 import { apiData, apiRequest } from '../../api/client'
-import { courseUpdated, fetchCourses } from '../../courses/coursesSlice'
+import { courseUpdated, coursesFailed, coursesLoaded, coursesLoading } from '../../courses/coursesSlice'
 import { fetchInstructorDashboard } from '../instructorSlice'
 import CourseForm from '../components/CourseForm'
-import CourseModal from '../../courses/CourseModal'
 import CourseManagement from '../components/CourseManagement'
 import InstructorCourseTable from '../components/InstructorCourseTable'
 import InstructorPageLayout from '../components/InstructorPageLayout'
@@ -22,22 +21,31 @@ export default function InstructorDashboard({ mode = 'courses' }) {
   const [error, setError] = useState('')
   const [showCourseForm, setShowCourseForm] = useState(false)
   const [editingCourse, setEditingCourse] = useState(null)
-  const [formSaving, setFormSaving] = useState(false)
   const [managedCourse, setManagedCourse] = useState(null)
   const [notice, setNotice] = useState('')
 
   const loadDashboard = useCallback(async (requestedPage = coursesPage) => {
     setLoading(true)
     setError('')
+    dispatch(coursesLoading())
     try {
-      const [, , categoryResult] = await Promise.all([
+      const [, courseResult, categoryResult] = await Promise.all([
         dispatch(fetchInstructorDashboard()).unwrap(),
-        dispatch(fetchCourses(`per_page=10&page=${requestedPage}&sort=date&direction=desc`)).unwrap(),
+        apiRequest(`/api/v1/courses?per_page=10&page=${requestedPage}&sort=date&direction=desc`),
         apiRequest('/api/v1/categories?per_page=100&status=active'),
       ])
+      dispatch(coursesLoaded({
+        items: apiData(courseResult) || [],
+        pagination: {
+          current_page: courseResult.current_page || 1,
+          last_page: courseResult.last_page || 1,
+          total: courseResult.total || 0,
+        },
+      }))
       setCategories(apiData(categoryResult) || [])
     } catch (requestError) {
       const message = typeof requestError === 'string' ? requestError : requestError?.message || t('dashboardLoadError')
+      dispatch(coursesFailed(message))
       if (message.toLowerCase().includes('unauthenticated') || message.toLowerCase().includes('sign in with an instructor')) {
         window.location.replace('/instructor/login')
         return
@@ -191,12 +199,12 @@ export default function InstructorDashboard({ mode = 'courses' }) {
         </section>}
       </div>}
 
-      {showCourseForm && <CourseModal title={t('newCourse')} onClose={closeCreateForm} busy={formSaving}>
-        <CourseForm categories={categories} onCreated={createdCourse} onCancel={closeCreateForm} onSavingChange={setFormSaving} />
-      </CourseModal>}
-      {editingCourse && <CourseModal title={t('editCourse')} onClose={() => setEditingCourse(null)} busy={formSaving}>
-        <CourseForm categories={categories} initialValue={editingCourse} onCreated={editedCourse} onCancel={() => setEditingCourse(null)} onSavingChange={setFormSaving} />
-      </CourseModal>}
+      {showCourseForm && <section className="course-inline-form">
+        <CourseForm categories={categories} onCreated={createdCourse} onCancel={closeCreateForm} />
+      </section>}
+      {editingCourse && <section className="course-inline-form">
+        <CourseForm categories={categories} initialValue={editingCourse} onCreated={editedCourse} onCancel={() => setEditingCourse(null)} />
+      </section>}
 
       <section className="section-block" id="my-courses">
         <div className="section-heading"><div><p className="eyebrow">{t(isSummaryPage ? 'coursePerformance' : 'yourTeaching')}</p><h2>{t('myCourses')}</h2></div><span className="section-count">{loading ? '—' : counts.all} {t('coursesCount')}</span></div>
@@ -207,9 +215,9 @@ export default function InstructorDashboard({ mode = 'courses' }) {
         <Pagination currentPage={coursePages.current_page} lastPage={coursePages.last_page} total={coursePages.total} onPageChange={setCoursesPage} />
       </section>
 
-      {managedCourse && <CourseModal title={t('courseManagement')} onClose={() => setManagedCourse(null)}>
+      {managedCourse && <section className="course-inline-form">
         <CourseManagement key={`${managedCourse.id}-${mode}`} course={managedCourse} categories={categories} initialSection={mode === 'quizzes' ? 'quizzes' : 'lessons'} onClose={() => setManagedCourse(null)} onCourseUpdated={updateCourse} onCourseDeleted={courseDeleted} />
-      </CourseModal>}
+      </section>}
     </InstructorPageLayout>
   )
 }

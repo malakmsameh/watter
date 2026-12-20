@@ -1,107 +1,115 @@
 import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
-import { useTranslation } from 'react-i18next'
 import { apiData, apiRequest } from '../api/client'
-import i18n from '../i18n'
 import Pagination from '../components/Pagination'
 import StudentCourseLayout from './StudentCourseLayout'
 import CourseCard from './CourseCard'
 import CatalogFilters from './CatalogFilters'
-import { fetchCatalog, filtersApplied, pageChanged } from './catalogSlice'
+import {
+  catalogFailed, catalogLoaded, catalogLoading, catalogRetried, defaultFilters, filtersApplied, pageChanged,
+} from './catalogSlice'
 import './catalog.css'
 
-async function loadCategories() {
-  const categories = []
-  let page = 1
-  let lastPage
-  do {
-    const result = await apiRequest(`/api/v1/categories?status=active&per_page=100&page=${page}`)
-    categories.push(...(apiData(result) || []))
-    lastPage = result.last_page || 1
-    page += 1
-  } while (page <= lastPage)
-  return categories
+// Build the search options for the course API.
+function makeCourseQuery(filters, page) {
+  const query = new URLSearchParams({ public_only: '1', per_page: '12', page: String(page) })
+  if (filters.search) query.set('search', filters.search)
+  if (filters.level) query.set('level', filters.level)
+  filters.categoryIds.forEach((id) => query.append('category_ids[]', id))
+  return query
 }
 
 export default function CourseCatalogPage() {
-  const { t } = useTranslation()
-  const locale = i18n.resolvedLanguage || 'ar'
   const dispatch = useDispatch()
-  const { filters, page, items, pagination, loading, error } = useSelector((state) => state.catalog)
+  const { filters, page, items, pagination, loading, error, retry } =
+    useSelector((state) => state.catalog)
   const [draft, setDraft] = useState(filters)
   const [categories, setCategories] = useState([])
   const [categoryError, setCategoryError] = useState('')
-  const [categoryAttempt, setCategoryAttempt] = useState(0)
+  const [categoryRetry, setCategoryRetry] = useState(0)
 
-  useEffect(() => {
-    void dispatch(fetchCatalog({ filters, page }))
-  }, [dispatch, filters, page, locale])
-
+  // Load courses whenever the search or page changes.
   useEffect(() => {
     let active = true
-    loadCategories().then((result) => {
-      if (active) {
-        setCategories(result)
-        setCategoryError('')
-      }
-    }).catch((requestError) => {
-      if (active) setCategoryError(requestError.message)
-    })
+    dispatch(catalogLoading())
+    apiRequest(`/api/v1/courses?${makeCourseQuery(filters, page)}`)
+      .then((result) => {
+        if (active) dispatch(catalogLoaded({
+          items: result.data || [],
+          pagination: {
+            current_page: result.current_page || 1,
+            last_page: result.last_page || 1,
+            total: result.total || 0,
+          },
+        }))
+      })
+      .catch((requestError) => {
+        if (active) dispatch(catalogFailed(requestError.message))
+      })
     return () => { active = false }
-  }, [locale, categoryAttempt])
+  }, [dispatch, filters, page, retry])
+
+  // Load the instrument names for the filter buttons.
+  useEffect(() => {
+    let active = true
+    apiRequest('/api/v1/categories?status=active&per_page=100')
+      .then((result) => {
+        if (active) {
+          setCategories(apiData(result) || [])
+          setCategoryError('')
+        }
+      })
+      .catch((requestError) => {
+        if (active) setCategoryError(requestError.message)
+      })
+    return () => { active = false }
+  }, [categoryRetry])
 
   function applyFilters() {
-    dispatch(filtersApplied({ ...draft, search: draft.search.trim() }))
+    const newFilters = { ...draft, search: draft.search.trim() }
+    setDraft(newFilters)
+    dispatch(filtersApplied(newFilters))
   }
 
   function clearFilters() {
-    const cleared = {
-      search: '', categoryIds: [], level: '', minPrice: '', maxPrice: '',
-      currency: '', sort: 'date', direction: 'desc',
-    }
-    setDraft(cleared)
-    dispatch(filtersApplied(cleared))
+    setDraft(defaultFilters)
+    dispatch(filtersApplied(defaultFilters))
   }
+
+  let results
+  if (loading) results = <p role="status">جارٍ تحميل الدورات…</p>
+  else if (error) results = (
+    <div className="catalog-error" role="alert">
+      <p>{error}</p>
+      <button type="button" onClick={() => dispatch(catalogRetried())}>حاول مرة أخرى</button>
+    </div>
+  )
+  else if (!items.length) results = <p role="status">لا توجد دورات مطابقة.</p>
+  else results = (
+    <>
+      <p className="catalog-count" role="status">عدد الدورات: {pagination.total}</p>
+      <div className="catalog-grid">{items.map((course) => <CourseCard key={course.id} course={course} />)}</div>
+      <Pagination currentPage={pagination.current_page} lastPage={pagination.last_page}
+        total={pagination.total} onPageChange={(next) => dispatch(pageChanged(next))} />
+    </>
+  )
 
   return (
     <StudentCourseLayout page="courses">
       <div className="catalog-shell">
-        <div className="catalog-heading">
-          <p className="eyebrow">{t('catalogEyebrow')}</p>
-          <h1>{t('catalogTitle')}</h1>
-          <p>{t('catalogDescription')}</p>
-        </div>
-        <div className="catalog-layout">
-          <section className="catalog-results" aria-label={t('catalogTitle')}>
-            {categoryError && (
-              <div className="catalog-error" role="alert">
-                <p>{categoryError}</p>
-                <button type="button" onClick={() => setCategoryAttempt((attempt) => attempt + 1)}>{t('tryAgain')}</button>
-              </div>
-            )}
-            <CatalogFilters values={draft} categories={categories} onChange={setDraft}
-              onApply={applyFilters} onClear={clearFilters} />
-            {loading ? (
-              <p role="status">{t('loadingCourses')}</p>
-            ) : error ? (
-              <div className="catalog-error" role="alert">
-                <p>{error}</p>
-                <button type="button" onClick={() => void dispatch(fetchCatalog({ filters, page }))}>{t('tryAgain')}</button>
-              </div>
-            ) : items.length === 0 ? (
-              <p role="status">{t('catalogNoResults')}</p>
-            ) : (
-              <>
-                <p className="catalog-count" role="status">{t('catalogResultCount', { count: pagination.total })}</p>
-                <div className="catalog-grid">
-                  {items.map((course) => <CourseCard key={course.id} course={course} />)}
-                </div>
-                <Pagination currentPage={pagination.current_page} lastPage={pagination.last_page}
-                  total={pagination.total} onPageChange={(next) => dispatch(pageChanged(next))} />
-              </>
-            )}
-          </section>
-        </div>
+        <header className="catalog-heading">
+          <p className="eyebrow">الدورات الموسيقية</p>
+          <h1>استكشف الدورات</h1>
+          <p>ابحث عن دورة تناسب آلتك الموسيقية ومستواك.</p>
+        </header>
+        <section className="catalog-results" aria-label="قائمة الدورات">
+          {categoryError && <p className="catalog-error" role="alert">
+            {categoryError} <button type="button" onClick={() => setCategoryRetry((n) => n + 1)}>حاول مرة أخرى</button>
+          </p>}
+          <CatalogFilters values={draft} categories={categories} onChange={setDraft}
+            onApply={applyFilters} onClear={clearFilters} />
+          {results}
+        </section>
       </div>
     </StudentCourseLayout>
   )

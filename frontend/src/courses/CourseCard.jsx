@@ -1,35 +1,31 @@
-import { useTranslation } from 'react-i18next'
-import CourseArtwork from './CourseArtwork'
 import { formatArabicCurrency } from '../utils/formatArabicCurrency'
 
+const levels = {
+  beginner: 'مبتدئ',
+  intermediate: 'متوسط',
+  advanced: 'متقدم',
+}
+
 export default function CourseCard({ course }) {
-  const { t } = useTranslation()
-  const rating = Number(course.reviews_avg_rating || 0)
-  const category = course.category || {}
-  const categoryName = category.name_ar || category.name || t('musicCourse')
-  const thumbnail = course.thumbnail?.startsWith('course-thumbnails/')
+  const image = course.thumbnail?.startsWith('course-thumbnails/')
     ? `/storage/${course.thumbnail}`
     : course.thumbnail
 
   return (
     <article className="catalog-card">
       <a className="catalog-card-link" href={`/courses/${course.id}`}>
-        {thumbnail
-          ? <img className="catalog-card-image" src={thumbnail} alt="" loading="lazy" />
-          : <CourseArtwork course={course} className="catalog-card-image" />}
+        {image
+          ? <img className="catalog-card-image" src={image} alt="" loading="lazy" />
+          : <div className="catalog-card-image course-image-placeholder">دورة موسيقية</div>}
         <div className="catalog-card-body">
-          <span className="catalog-tag">{categoryName}</span>
+          <span className="catalog-tag">{course.category?.name_ar || course.category?.name || 'موسيقى'}</span>
           <h3>{course.title}</h3>
-          <p>{course.description}</p>
+          <p>{levels[course.level] || course.level}</p>
           <div className="catalog-card-meta">
-            <span>{t(`level_${course.level}`, { defaultValue: course.level })}</span>
-            <strong>{Number(course.price) === 0 ? t('free') : formatArabicCurrency(course.price, course.currency)}</strong>
+            <span>{course.instructor?.name || 'مدرّس'}</span>
+            <strong>{Number(course.price) === 0 ? 'مجاناً' : formatArabicCurrency(course.price, course.currency)}</strong>
           </div>
-          <div className="catalog-card-footer">
-            <small>{course.instructor?.name || '—'}</small>
-            <small>★ {rating > 0 ? rating.toFixed(1) : t('noRatings')}</small>
-          </div>
-          <span className="catalog-view-link">{t('viewCourse')} ↗</span>
+          <span className="catalog-view-link">عرض الدورة ←</span>
         </div>
       </a>
     </article>

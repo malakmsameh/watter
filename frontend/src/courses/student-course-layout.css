@@ -177,7 +177,6 @@
 .student-course-app .catalog-card,
 .student-course-app .catalog-filters,
 .student-course-app .course-price-card,
-.student-course-app .review-card,
 .student-course-app .curriculum-list li {
   border-color: var(--wattar-line);
   background: var(--wattar-panel);
@@ -185,7 +184,6 @@
 }
 
 .student-course-app .catalog-tag,
-.student-course-app .catalog-card-placeholder,
 .student-course-app .course-detail-placeholder {
   background: var(--wattar-rail);
 }
@@ -236,10 +234,6 @@
   scrollbar-color: var(--wattar-green) var(--wattar-rail);
 }
 .student-course-app .course-carousel > .catalog-card { min-width: 0; scroll-snap-align: start; }
-.course-section-actions { display: flex; align-items: center; gap: 14px; }
-.carousel-controls { display: flex; gap: 6px; }
-.carousel-controls button { width: 36px; height: 36px; border: 1px solid var(--wattar-line); border-radius: 50%; background: var(--wattar-panel); color: var(--wattar-text); font-size: 23px; line-height: 1; cursor: pointer; }
-.carousel-controls button:hover, .carousel-controls button:focus-visible { border-color: var(--wattar-green); color: var(--wattar-green); }
 .student-course-app .instrument-section { border: 1px solid var(--wattar-line); border-radius: 16px; padding: clamp(18px, 3vw, 28px); background: var(--wattar-panel); }
 .student-course-app .instrument-links { max-width: 100%; }
 .student-course-app .instrument-links a { border-color: #eadfd6; background: var(--wattar-panel); padding: 11px 18px; }
@@ -355,7 +349,6 @@
   .student-course-header > span { width: 100%; }
   .student-course-search { flex: 1; }
   .student-header-profile { flex-basis: 100%; order: 1; }
-  .course-section-actions { width: 100%; justify-content: space-between; }
 }
 
 @media (max-width: 360px) {
