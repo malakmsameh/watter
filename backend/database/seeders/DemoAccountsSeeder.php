@@ -119,6 +119,7 @@ class DemoAccountsSeeder extends Seeder
                 'category_id' => $data['category']->id,
                 'description' => $data['description'],
                 'title_en' => $data['title'],
+                'thumbnail' => CourseCoverSeeder::url($data['title']),
                 'title_ar' => $data['title_ar'],
                 'description_en' => $data['description'],
                 'description_ar' => $data['description_ar'],

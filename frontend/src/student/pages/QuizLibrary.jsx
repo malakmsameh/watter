@@ -104,7 +104,8 @@ export default function QuizLibrary() {
         <div><dt>{t('student.duration')}</dt><dd>{item.time_limit ? t('student.minutes', { count: item.time_limit }) : t('quizUnlimited')}</dd></div>
         <div><dt>{t('quizMaxAttempts')}</dt><dd>{item.max_attempts ?? t('quizUnlimited')}</dd></div>
       </dl>{item.description && <p className="student-muted">{item.description}</p>}</>}
-      <a className="student-button primary" href={href + item.id}>{label}</a>
+      <a className="student-button primary" href={isCourse ? `/courses/${id}/learn?lesson=${item.id}` : href + item.id}>{label}</a>
+      {isCourse && !item.locked && <a className="student-button" href={href + item.id}>{t('quizzes')}</a>}
     </article>)}</div>}
   </>
 }

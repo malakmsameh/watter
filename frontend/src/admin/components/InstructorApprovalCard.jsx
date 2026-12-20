@@ -16,7 +16,7 @@ export function renderInstructorApprovalCard(instructor, rejectionReason, onReas
     <section className="admin-certificate-review" aria-label={t('attachedCertificate')}>
       <div>
         <h4>{t('attachedCertificate')}</h4>
-        {hasCertificate ? <a className="button button-outline" href={`/api/v1/instructors/${instructor.id}/certificate`} target="_blank" rel="noreferrer" onClick={() => onCertificateOpened(instructor.id)}>{t('viewInstructorCertificate')} <span aria-hidden="true">↗</span></a>
+        {hasCertificate ? <a className="button button-outline" href={`/api/v1/instructors/${instructor.id}/certificate`} target="_blank" rel="noreferrer" onClick={() => onCertificateOpened(instructor.id)}>{t('viewInstructorCertificate')} </a>
           : <p className="admin-certificate-missing" role="status">{t('noCertificateAvailable')}</p>}
       </div>
       <label className="admin-certificate-check"><input type="checkbox" checked={Boolean(certificateReviewed)} disabled={!hasCertificate || !certificateOpened || busy} onChange={(event) => onCertificateReviewed(instructor.id, event.target.checked)} /><span>{t('certificateReviewed')}</span></label>

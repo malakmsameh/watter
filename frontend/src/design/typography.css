@@ -1,0 +1,67 @@
+/* Local variable fonts shared by every WATTAR page. */
+@font-face {
+  font-family: 'Wattar Arabic';
+  src: url('../../../wattar/arabic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Wattar Latin';
+  src: url('../learning/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+:root {
+  --wattar-font: 'Wattar Latin', 'Wattar Arabic', sans-serif;
+}
+:root:lang(ar) {
+  --wattar-font: 'Wattar Arabic', 'Wattar Latin', sans-serif;
+}
+#root,
+#root * {
+  font-family: var(--wattar-font) !important;
+}
+#root :is(h1,h2,h3,h4) {
+  font-weight: 750;
+  text-wrap: balance;
+}
+#root :is(p,li,dd,label) { line-height: 1.65; }
+#root :is(button,.primary-link,.secondary-link,.public-primary-button,.public-secondary-link) {
+  font-weight: 650;
+}
+:root:lang(ar) #root :is(h1,h2,h3,h4) {
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+:root:lang(ar) #root :is(p,li,dd,label) { line-height: 1.85; }
+:root:lang(ar) #root :is(.eyebrow,.public-eyebrow) { letter-spacing: normal; }
+#root :is(.public-brand,.wattar-course-logo,.catalog-page-brand) strong {
+  font-family: 'Wattar Latin', sans-serif !important;
+  font-weight: 850;
+}
+#root :is(.student-timer strong,.metric-card strong,.student-facts dd) {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width:600px) {
+  :root:lang(ar) #root h1 { line-height: 1.45; }
+}
+
+
+/* Button labels retain their appearance in every interaction state. */
+#root :is(
+  button, [role="button"], input[type="button"], input[type="submit"],
+  .button, .btn, .action, .primary-link, .secondary-link, .text-button,
+  .student-button, .sp-link, .public-primary-button, .public-secondary-link,
+  .public-sign-in, .public-register, .footer-action, .catalog-view-link,
+  .student-back, .student-rail-explore, .schedule-meeting-shortcut
+),
+#root :is(
+  button, [role="button"], .button, .btn, .action, .primary-link, .secondary-link,
+  .text-button, .student-button, .sp-link, .public-primary-button,
+  .public-secondary-link, .public-sign-in, .public-register, .footer-action,
+  .catalog-view-link, .student-back, .student-rail-explore, .schedule-meeting-shortcut
+):is(:hover,:focus,:focus-visible,:active,:visited) {
+  text-decoration: none !important;
+}

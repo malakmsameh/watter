@@ -1,21 +1,20 @@
+import StudioArtwork from './StudioArtwork'
+
 export function renderCourseCard(course, t, locale) {
   const rating = Number(course.reviews_avg_rating || 0)
   const category = course.category || {}
-  const categoryName = category[`name_${locale}`] || category.name || t('musicCourse')
-  const thumbnail = course.thumbnail?.startsWith('course-thumbnails/')
-    ? `/storage/${course.thumbnail}`
-    : course.thumbnail
+  const categoryName = category[`name_${locale}`] || category.name || category.name_en || t('musicCourse')
 
   return (
     <article className="catalog-card" key={course.id}>
       <a className="catalog-card-link" href={`/courses/${course.id}`}>
-        {thumbnail
-          ? <img className="catalog-card-image" src={thumbnail} alt="" loading="lazy" />
-          : <div className="catalog-card-placeholder" aria-hidden="true">♫</div>}
-        <div className="catalog-card-body">
+        <div className="catalog-cover">
+          <StudioArtwork course={course} />
           <span className="catalog-tag">{categoryName}</span>
-          <h3>{course.title}</h3>
-          <p>{course.description}</p>
+        </div>
+        <div className="catalog-card-body">
+          <h3><bdi>{course.title}</bdi></h3>
+          <p><bdi>{course.description}</bdi></p>
           <div className="catalog-card-meta">
             <span>{t(`level_${course.level}`, { defaultValue: course.level })}</span>
             <strong>{Number(course.price) === 0 ? t('free') : `${course.price} ${course.currency}`}</strong>
@@ -24,7 +23,7 @@ export function renderCourseCard(course, t, locale) {
             <small>{course.instructor?.name || '—'}</small>
             <small>★ {rating > 0 ? rating.toFixed(1) : t('noRatings')}</small>
           </div>
-          <span className="catalog-view-link">{t('viewCourse')} ↗</span>
+          <span className="catalog-view-link">{t('viewCourse')}</span>
         </div>
       </a>
     </article>

@@ -166,7 +166,7 @@
           const link = document.createElement("a");
           link.href = ["practice", "ear-training", "rhythm-lab"][j] + ".html";
           link.innerHTML = item.innerHTML;
-          link.querySelector("b").append(tr(" ↗", " ↖"));
+          link.querySelector("b").append(tr("", ""));
           item.replaceWith(link);
         });
     }

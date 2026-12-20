@@ -36,8 +36,11 @@ export default function CourseDetailsPage() {
       try {
         const response = await apiRequest('/api/v1/courses/' + course.id + '/checkout', { method: 'POST' })
         window.location.assign(response.data.url)
-      } catch {
-        setLocalNotice(t('pay.error'))
+      } catch (error) {
+        if (error.status === 409) void dispatch(fetchCoursePage(courseId))
+        setLocalNotice(t(error.status === 409 ? 'pay.checkHistory'
+          : [401, 419].includes(error.status) ? 'pay.sessionExpired'
+            : error.status === 403 ? 'pay.unavailable' : 'pay.error'))
         setBuying(false)
       }
       return
@@ -88,13 +91,18 @@ export default function CourseDetailsPage() {
           <section className="detail-section">
             <p className="eyebrow">{t('courseCurriculum')}</p>
             <h2>{t('courseLessons')}</h2>
+            {lessons.length > 0 && (
+              <a className="text-link" href={`/courses/${courseId}/learn`}>
+                {locale === 'ar' ? 'ابدأ أو تابع التعلّم' : 'Start or resume learning'}
+              </a>
+            )}
             {lessons.length ? (
               <ol className="curriculum-list">
                 {lessons.map((lesson, index) => (
                   <li key={lesson.id}>
                     <span className="curriculum-order">{String(index + 1).padStart(2, '0')}</span>
                     <div>
-                      <strong>{lesson.title}</strong>
+                      <a className="text-link" href={`/courses/${courseId}/learn?lesson=${lesson.id}`}><strong>{lesson.title}</strong></a>
                     <small>{lesson.duration ? `${Math.round(Number(lesson.duration) / 60)} ${t('minutes')}` : t('selfPacedLesson')}</small>
                     </div>
                   </li>

@@ -77,7 +77,7 @@ html[data-learning-mode] body {
 
 #root,
 #root * {
-  font-family: Inter, Tahoma, Arial, sans-serif !important;
+  font-family: var(--wattar-font, Inter), Tahoma, Arial, sans-serif !important;
 }
 
 #root :is(button, .button, .btn, .primary-link, .secondary-link, .student-button, .language-switch, input, select, textarea) {
@@ -424,7 +424,7 @@ html[data-learning-mode] body {
 #root .dashboard-content .welcome-row h1,
 #root .section-heading h2,
 #root .metric-card strong {
-  font-family: Inter, Tahoma, Arial, sans-serif !important;
+  font-family: var(--wattar-font, Inter), Tahoma, Arial, sans-serif !important;
 }
 
 @media (max-width: 760px) {

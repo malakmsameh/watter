@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import { useTranslation } from 'react-i18next'
 import { fetchStudentProfile, updateStudentProfile } from './profileSlice'
@@ -10,6 +10,7 @@ import {
   setDraftLearningLevel,
   toggleDraftCategory,
 } from './preferencesSlice'
+import { renderStudentCourseLayout, useStudentLayoutData } from '../courses/StudentCourseLayout'
 import StudentAccountActions from './StudentAccountActions'
 import './StudentProfilePage.css'
 
@@ -131,6 +132,8 @@ function MusicPreferences() {
 export default function StudentProfilePage() {
   const dispatch = useDispatch()
   const { i18n } = useTranslation()
+  const layout = useStudentLayoutData()
+  const [failedImage, setFailedImage] = useState(null)
   const ar = i18n.resolvedLanguage?.startsWith('ar')
   const { accountType, account } = useSelector(state => state.auth)
   const { profile, loadStatus, error } = useSelector((state) => state.profile)
@@ -139,15 +142,24 @@ export default function StudentProfilePage() {
     if (accountType === 'student') dispatch(fetchStudentProfile())
   }, [accountType, account?.id, dispatch])
 
-  return (
-    <main className="student-profile" dir={ar ? 'rtl' : 'ltr'}>
+  return renderStudentCourseLayout(
+    <section className="student-profile" dir={ar ? 'rtl' : 'ltr'}>
       <div className="sp-wrap">
-        <header>
-          <a href="/" className="sp-brand">WATTAR {ar && <span>وتّر</span>}</a>
-          <a href="/" className="sp-link">{ar ? 'الرئيسية' : 'Home'}</a>
+        <header className="sp-heading">
+          <div>
+            <small>{ar ? 'حسابك على وتّر' : 'Your WATTAR account'}</small>
+            <h1>{ar ? 'ملفي الشخصي' : 'Your profile'}</h1>
+            <p>{ar ? 'حدّث بياناتك واختر ما يناسب رحلتك الموسيقية.' : 'Make your profile yours and shape your musical journey.'}</p>
+          </div>
+          <div className="sp-identity">
+            <span className="sp-avatar" aria-hidden="true">
+              {(profile?.profile_image || account?.profile_image) && failedImage !== (profile?.profile_image || account?.profile_image)
+                ? <img src={profile?.profile_image || account?.profile_image} alt="" onError={() => setFailedImage(profile?.profile_image || account?.profile_image)} />
+                : (profile?.name || account?.name || '').trim().split(/\s+/).slice(0,2).map(word => word[0]).join('').toUpperCase() || '♫'}
+            </span>
+            <strong dir="auto">{profile?.name || account?.name}</strong>
+          </div>
         </header>
-        <small>{ar ? 'الحساب / الطالب' : 'Account / Student'}</small>
-        <h1>{ar ? 'ملفي الشخصي' : 'Your profile'}</h1>
         {accountType !== 'student' ? (
           <a className="sp-link sp-primary" href="/login">{ar ? 'دخول الطالب' : 'Sign in as a student'}</a>
         ) : error && loadStatus === 'failed' ? (
@@ -159,13 +171,13 @@ export default function StudentProfilePage() {
               <MusicPreferences />
               <section className="sp-card">
                 <h2>{ar ? 'إجراءات الحساب' : 'Account actions'}</h2>
-                <a className="sp-link" href="/student">{ar ? 'مساحة الطالب' : 'Student workspace'} ↗</a>
+                <a className="sp-link" href="/student/home">{ar ? 'مساحة الطالب' : 'Student workspace'}</a>
                 <StudentAccountActions />
               </section>
             </aside>
           </div>
         )}
       </div>
-    </main>
+    </section>, layout,
   )
 }

@@ -75,6 +75,9 @@ class AiQuizController extends Controller
 
         // Small local models can occasionally ignore part of a structured-output prompt.
         // Retry once with the exact validation issue before returning an error to the UI.
+        // Allow both validated generation attempts to finish on slower local hardware.
+        $timeout = max(30, min(300, (int) config('services.ai.quiz_timeout', 240)));
+        set_time_limit(($timeout * 2) + 30);
         $preview = null;
         $formatError = null;
         for ($attempt = 1; $attempt <= 2; $attempt++) {
@@ -83,7 +86,7 @@ class AiQuizController extends Controller
                 $attemptPrompt .= " Your previous response was rejected because: {$formatError}. Regenerate the entire response and correct that issue. Do not explain the correction; return only the requested JSON object.";
             }
 
-            $generated = $ai->generateJson($attemptPrompt, $aiInput);
+            $generated = $ai->generateJson($attemptPrompt, $aiInput, timeout: $timeout);
             try {
                 $preview = $this->validatedPreview($generated, $input);
                 break;

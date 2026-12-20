@@ -15,7 +15,7 @@ function notificationText(notification) {
   return data?.message || data?.title || data?.body || 'You have a new notification.'
 }
 
-export default function InstructorHeaderTools() {
+export default function InstructorHeaderTools({ hideLanguage = false }) {
   const { t } = useTranslation()
   const dispatch = useDispatch()
   const locale = useSelector((state) => state.ui.locale)
@@ -93,9 +93,9 @@ export default function InstructorHeaderTools() {
 
   const unread = notifications.filter((item) => !item.read_at).length
   return <div className="instructor-tools">
-    <button className="instructor-tool language-tool" type="button" onClick={() => void switchLanguage()} disabled={busy} aria-label={t('switchLanguage')}>{locale === 'ar' ? t('english') : t('arabic')}</button>
+    {!hideLanguage && <button className="instructor-tool language-tool" type="button" onClick={() => void switchLanguage()} disabled={busy} aria-label={t('switchLanguage')}>{locale === 'ar' ? t('english') : t('arabic')}</button>}
     {!languageOnly && <button className={`instructor-tool${panel === 'messages' ? ' selected' : ''}`} type="button" aria-label={t('messages')} onClick={() => { setPanel(panel === 'messages' ? '' : 'messages'); setSelected(null); setError('') }}>✉ <span>{t('messages')}</span></button>}
-    {!languageOnly && <button className={`instructor-tool${panel === 'notifications' ? ' selected' : ''}`} type="button" aria-label={t('notifications')} onClick={() => { setPanel(panel === 'notifications' ? '' : 'notifications'); setError('') }}>♧ <span>{t('notifications')}</span>{unread > 0 && <i>{unread}</i>}</button>}
+
     {panel && <section className="instructor-popover" aria-label={panel === 'messages' ? t('messages') : t('notifications')}>
       <div className="instructor-popover-head"><strong>{selected ? selected.user?.name || t('student') : panel === 'messages' ? t('messages') : t('notifications')}</strong>{selected ? <button type="button" onClick={() => setSelected(null)}>←</button> : panel === 'notifications' && unread > 0 ? <button type="button" onClick={() => void markAllRead()}>{t('markAllRead')}</button> : null}<button type="button" aria-label={t('close')} onClick={() => setPanel('')}>×</button></div>
       {error && <p className="instructor-tool-error" role="alert">{error}</p>}

@@ -49,7 +49,7 @@ export default function AdminDashboard() {
 
       <div className="admin-overview-columns">
         <section className="admin-overview-panel">
-          <div className="section-heading"><div><p className="eyebrow">{t('platformAnalytics')}</p><h2>{t('paymentSummary')}</h2></div><a className="text-button" href="/admin/payments">{t('viewPayments')} ↗</a></div>
+          <div className="section-heading"><div><p className="eyebrow">{t('platformAnalytics')}</p><h2>{t('paymentSummary')}</h2></div><a className="text-button" href="/admin/payments">{t('viewPayments')}</a></div>
           {(data.payments?.revenue_by_currency || []).length === 0
             ? <p className="muted-note">{t('noCompletedPayments')}</p>
             : <div className="table-wrap admin-overview-table-wrap"><table className="dashboard-table admin-data-table">
@@ -62,9 +62,9 @@ export default function AdminDashboard() {
         <section className="admin-overview-panel">
           <div className="section-heading"><div><p className="eyebrow">{t('quickLinks')}</p><h2>{t('adminWorkspace')}</h2></div></div>
           <nav className="admin-shortcuts" aria-label={t('adminWorkspace')}>
-            <a href="/admin/users">{t('adminUsers')} <span aria-hidden="true">↗</span></a>
-            <a href="/admin/courses">{t('adminCourses')} <span aria-hidden="true">↗</span></a>
-            <a href="/admin/reports">{t('adminReports')} <span aria-hidden="true">↗</span></a>
+            <a href="/admin/users">{t('adminUsers')} </a>
+            <a href="/admin/courses">{t('adminCourses')} </a>
+            <a href="/admin/reports">{t('adminReports')} </a>
           </nav>
           <div className="admin-queue-note"><strong>{pending.toLocaleString(i18n.resolvedLanguage)}</strong><span>{t('pendingInstructorApplications')}</span><a className="button button-outline" href="/admin/approvals">{t('reviewApprovals')}</a></div>
         </section>

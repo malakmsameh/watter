@@ -37,6 +37,7 @@ class FollowUpLessons
         }
         [$title, $video, $instrument, $description, $kids, $teen, $content] = $spec;
         $course->lessons()->firstOrCreate(['order' => 4], [
+            'practice_piano' => $instrument === 'piano',
             'title' => $title, 'youtube_id' => $video, 'practice_instrument' => $instrument,
             'content_type' => 'video', 'description' => $description, 'content' => $content,
             'group_notes' => compact('kids', 'teen'), 'status' => 'published',

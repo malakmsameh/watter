@@ -189,7 +189,7 @@ export default function QuizManager() {
   const [aiRegenerating, setAiRegenerating] = useState(false)
   const [aiPreview, setAiPreview] = useState(null)
   const [aiForm, setAiForm] = useState(() => ({
-    scope: 'current_lesson', lesson_ids: [lesson.id], title: '', question_count: 5,
+    scope: 'current_lesson', lesson_ids: [lesson.id], title: '', question_count: 3,
     difficulty: 'medium', question_types: ['multiple_choice'],
     locale: i18n.resolvedLanguage === 'en' ? 'en' : 'ar', instructions: '',
   }))

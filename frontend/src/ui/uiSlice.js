@@ -32,11 +32,19 @@ export const updateLocale = createAsyncThunk(
   },
 )
 
+function savedTheme() {
+  try {
+    const theme = localStorage.getItem('wattar-theme')
+    if (theme === 'dark' || theme === 'light') return theme
+  } catch { /* Use the system preference when storage is unavailable. */ }
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
 const uiSlice = createSlice({
   name: 'ui',
   initialState: {
     locale: 'ar',
-    theme: 'light',
+    theme: savedTheme(),
     learningMode: 'advanced',
     activeQuizId: null,
     instructorApplication: null,

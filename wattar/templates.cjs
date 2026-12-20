@@ -204,7 +204,7 @@ function page(name, i, body, role = "Student", modal = "") {
     .map((x, j) =>
       link(
         "<span>" +
-          [...(student ? "⌂◈▤♫▦◇✦" : admin ? "⌂♙✓◈$◇▥⚑" : "⌂◈▤◇♙▦↗")][j] +
+          [...(student ? "⌂◈▤♫▦◇✦" : admin ? "⌂♙✓◈$◇▥⚑" : "⌂◈▤◇♙▦")][j] +
           "</span>" +
           tabs[j],
         x,
@@ -421,7 +421,7 @@ for (let done of [false, true]) {
             gap(12) +
             (done
               ? b("View approved record", "Approved")
-              : b("Review application ↗", "Approval")) +
+              : b("Review application", "Approval")) +
             gap(10) +
             p("4 flagged course reviews") +
             gap(12) +
@@ -622,7 +622,7 @@ for (let done of [false, true]) {
           ? question + ";Correct answer|Quarter note"
           : "How many quarter-note beats are in a bar of 4/4?;Correct answer|Four beats"),
       done
-        ? go("Review as a student ↗", "Quiz")
+        ? go("Review as a student", "Quiz")
         : row(save, b("✦ Generate draft with AI", "Generated quiz")),
     ),
   );
@@ -962,7 +962,7 @@ const courseCards = (ids, compact = false) =>
                       : " · " + (i == 3 ? "Intermediate" : "Beginner")),
                 ) +
                 k("★ " + r + " · " + count + " lessons") +
-                (compact ? "" : '<span class="btn">View course ↗</span>'),
+                (compact ? "" : '<span class="btn">View course</span>'),
             ),
           n,
           "course " + type + (i == 3 ? " extra" : ""),
@@ -990,14 +990,14 @@ const studio =
     hero +
       card(
         k("Up next") +
-          div("between", h("Your agenda") + b("See all ↗", "Agenda")) +
+          div("between", h("Your agenda") + b("See all", "Agenda")) +
           gap(16) +
           div(
             "appointment",
             div("date", k("Dec") + "19") +
               "<div><b>Live Piano Lab</b>" +
               p("Sat · 6:00 PM / Google Meet") +
-              b("View event ↗", "Event details") +
+              b("View event", "Event details") +
               "</div>",
           ) +
           "<hr>" +
@@ -1015,7 +1015,7 @@ const studio =
         k("Made for your ears") +
           div(
             "between",
-            h("Recommended for you") + b("Explore courses ↗", "Explore"),
+            h("Recommended for you") + b("Explore courses", "Explore"),
           ) +
           courseCards([0, 1, 2], true),
       ) +
@@ -1025,7 +1025,7 @@ const studio =
           p(
             "Your timing is getting steadier.<br>Try 5 minutes of left-hand<br>practice at 72 BPM today.",
           ) +
-          b("Open AI coach ↗", "Coach"),
+          b("Open AI coach", "Coach"),
         "purple tip",
       ) +
       card(
@@ -1090,7 +1090,7 @@ for (let piano of [false, true])
                   p(
                     "Play your first five notes with Maya in an eight-minute preview.",
                   ),
-              ) + go("Open free lesson ↗", "Free lesson"),
+              ) + go("Open free lesson", "Free lesson"),
             ),
             "purple",
           )),
@@ -1228,7 +1228,7 @@ for (let n of [
               ) +
               gap(16) +
               row(
-                b("Practice in the lab ↗", "Practice"),
+                b("Practice in the lab", "Practice"),
                 paid
                   ? go("Take lesson quiz →", "Quiz")
                   : go("View full course", "Course"),
@@ -1296,7 +1296,7 @@ for (let saved of [false, true])
         card(
           k("Account actions") +
             gap(20) +
-            b("Payment history ↗", "History") +
+            b("Payment history", "History") +
             gap(16) +
             "<button data-theme-toggle>Switch theme</button>" +
             gap(16) +
@@ -1669,7 +1669,7 @@ for (let v of [false, true])
           gap(42) +
           (v
             ? go("View certificate", "Certificate")
-            : b("Verify certificate ↗", "Verify")),
+            : b("Verify certificate", "Verify")),
         "certificate " + (v ? "" : "lime"),
       ) +
       gap(34) +
@@ -1719,7 +1719,7 @@ page(
           bar(68) +
           gap(32) +
           p("Next recommendation: Rhythm basics") +
-          b("Open rhythm lab ↗", "Rhythm lab"),
+          b("Open rhythm lab", "Rhythm lab"),
       ),
     ),
 );
@@ -1762,13 +1762,13 @@ page(
         line(
           "Piano: Left-hand technique",
           "Level 2 of 4  ·  unlocked",
-          "Practice ↗",
+          "Practice",
           "Practice",
         ) +
         line(
           "Theory: Rhythm and meter",
           "Next node  ·  pass a lesson quiz",
-          "Take quiz ↗",
+          "Take quiz",
           "Quiz",
         ),
       card(
@@ -1812,7 +1812,7 @@ let agenda =
         p("Sat, Dec 19 · 6:00 PM · 45 min") +
         p("Maya Haddad / Google Meet") +
         gap() +
-        go("View event ↗", "Event details") +
+        go("View event", "Event details") +
         gap(40) +
         k("Sunday, Dec 20") +
         "<h3>Rhythm challenge</h3>" +
@@ -1823,7 +1823,7 @@ let agenda =
   );
 page("Agenda", 4, agenda);
 let meet =
-  '<button class="primary" title="Demo event">Open Google Meet ↗</button>';
+  '<button class="primary" title="Demo event">Open Google Meet</button>';
 for (let reg of [false, true])
   page(
     reg ? "Event registered" : "Event details",
@@ -1876,13 +1876,13 @@ phone(
   hero.replace("lesson.html", "mobile-lesson.html") +
     gap() +
     k("Made for your ears") +
-    div("between", h("Recommended") + b("Explore ↗", "Mobile explore")) +
+    div("between", h("Recommended") + b("Explore", "Mobile explore")) +
     courseCards([0, 2], true).replace("course.html", "mobile-course.html") +
     gap(18) +
     card(
       k("Up next / Sat, Dec 19 · 6 PM") +
         "<h3>Live Piano Lab</h3>" +
-        b("View event ↗", "Mobile agenda"),
+        b("View event", "Mobile agenda"),
     ) +
     gap(12) +
     link("✦ A note from your coach", "Coach", "card purple"),
@@ -1905,7 +1905,7 @@ phone(
     h("Acoustic Guitar Essentials") +
     p("Omar Saleh  ·  18 lessons  ·  ★ 4.8") +
     gap(8) +
-    b("Open guitar lab ↗", "Guitar lab"),
+    b("Open guitar lab", "Guitar lab"),
 );
 phone(
   "Mobile course",
@@ -2026,7 +2026,7 @@ pages.Directory =
           "directory",
           refs
             .filter((n) => group[n] == g)
-            .map((n) => link(n + " ↗", n, "card"))
+            .map((n) => link(n + "", n, "card"))
             .join(""),
         ),
     )

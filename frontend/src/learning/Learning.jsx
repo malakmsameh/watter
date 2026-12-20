@@ -77,7 +77,9 @@ export default function Learning() {
   const [state, setState] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
-  const [practiceOpen, setPracticeOpen] = useState(false)
+  const category = state?.data.course.category_slug
+  const instrument = ['piano', 'guitar', 'drums'].includes(category) ? category : 'none'
+  const [practiceOpen, setPracticeOpen] = useState(true)
   const [revision, refresh] = useState(0)
   const selected = new URLSearchParams(location.search).get('lesson')
   useEffect(() => {
@@ -109,8 +111,8 @@ export default function Learning() {
   useEffect(() => {
     if (!state) return
     dispatch(setLearningEditor({ lesson: state.lesson, nextOrder: (state.items.at(-1)?.order || 0) + 1 }))
-    dispatch(setLearningPractice({ instrument: instrumentFor(state.lesson), octave: state.lesson?.piano_octave || 4 }))
-  }, [dispatch, state])
+    dispatch(setLearningPractice({ instrument, octave: state.lesson?.piano_octave || 4 }))
+  }, [dispatch, state, instrument])
   async function run(action) {
     setBusy(true)
     setError('')
@@ -126,7 +128,16 @@ export default function Learning() {
   }
   const locale = language.resolvedLanguage?.startsWith('en') ? 'en' : 'ar'
   const direction = locale === 'ar' ? 'rtl' : 'ltr'
-  if (signedOut) return <div className="learning" dir={direction} lang={locale}><p role="alert">{t('learningSignInRequired')}</p></div>
+  if (signedOut) {
+    return (
+      <div className="learning" dir={direction} lang={locale}>
+        <p role="alert">{t('learningSignInRequired')}</p>
+        <a className="action" href={editing ? '/instructor/login' : '/student/login'} target="_blank" rel="noopener noreferrer">{t('signIn')}</a>
+        <p>{locale === 'ar' ? 'بعد تسجيل الدخول، عُد إلى هنا للمتابعة.' : 'After signing in, return here to continue.'}</p>
+        <button type="button" onClick={() => location.reload()}>{t('continueLearning')}</button>
+      </div>
+    )
+  }
   const alert = error && <p role="alert">{error}</p>
   if (!state)
     return (
@@ -146,9 +157,10 @@ export default function Learning() {
           <b>▮▥▮</b> WATTAR {locale === 'ar' && <small lang="ar">وتّر</small>}
         </a>
         <span>{editing ? t('learningInstructorWorkspace') : t('learningMyLearning')}</span>
+        <a href={'/' + course}>{t('learningViewCourse')}</a>
         {data.can_manage && (
           <a href={'/' + course + (editing ? '/learn' : '/lessons/edit')}>
-            {editing ? t('learningViewCourse') : t('learningEditLessons')} ↗
+            {editing ? t('learningViewCourse') : t('learningEditLessons')}
           </a>
         )}
       </header>
@@ -222,8 +234,19 @@ export default function Learning() {
                         'https://www.youtube.com/watch?v=' + lesson.youtube_id
                       }
                     >
-                      {t('learningWatchYoutube')} ↗
+                      {t('learningWatchYoutube')}
                     </a>
+                  </section>
+                )}
+                {instrument !== 'none' && (
+                  <section className="panel practice">
+                    <div className="tools">
+                      <h2>{t('learningOptionalPractice')}</h2>
+                      <button type="button" aria-expanded={practiceOpen} onClick={() => setPracticeOpen(open => !open)}>
+                        {t(practiceOpen ? 'learningCloseInstrument' : 'learningOpenInstrument', { instrument: t('learningInstrument_' + instrument) })}
+                      </button>
+                    </div>
+                    {practiceOpen && (instrument === 'piano' ? <Piano /> : <PracticeKit key={instrument} />)}
                   </section>
                 )}
                 {lesson.materials
@@ -250,7 +273,7 @@ export default function Learning() {
                     <p aria-live="polite">{notes}</p>
                   </section>
                 )}
-                {instrumentFor(lesson) !== 'none' && <section className="panel practice"><div className="tools"><div><small>{t('learningOptionalPractice')}</small><h2>{t('learningTryInstrument', { instrument: t(`learningInstrument_${instrumentFor(lesson)}`) })}</h2></div><button type="button" aria-expanded={practiceOpen} onClick={() => setPracticeOpen((open) => !open)}>{t(practiceOpen ? 'learningCloseInstrument' : 'learningOpenInstrument', { instrument: t(`learningInstrument_${instrumentFor(lesson)}`) })}</button></div>{practiceOpen && (instrumentFor(lesson) === 'piano' ? <Piano /> : <PracticeKit />)}</section>}
+
                 {renderResources(lesson, null, t)}
                 <div className="tools">
                   {prev && <a href={'?lesson=' + prev.id}>← {t('previous')}</a>}
