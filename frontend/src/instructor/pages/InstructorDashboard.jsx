@@ -76,7 +76,19 @@ export default function InstructorDashboard({ mode = 'courses' }) {
     all: summary?.courses?.total ?? coursePages.total,
     published: summary?.courses?.published ?? 0,
     drafts: summary?.courses?.drafts ?? 0,
+    pendingReview: summary?.courses?.pending_review ?? 0,
+    archived: summary?.courses?.archived ?? 0,
+    rejected: summary?.courses?.rejected ?? 0,
+    other: summary?.courses?.other ?? 0,
   }), [coursePages.total, summary])
+  const statusItems = [
+    { key: 'published', label: t('publishedCourses'), value: counts.published, icon: '◉' },
+    { key: 'drafts', label: t('draftCourses'), value: counts.drafts, icon: '◷' },
+    { key: 'pendingReview', label: t('coursesUnderReview'), value: counts.pendingReview, icon: '⌛' },
+    { key: 'archived', label: t('archivedCourses'), value: counts.archived, icon: '▤' },
+    { key: 'rejected', label: t('rejectedCourses'), value: counts.rejected, icon: '×' },
+    { key: 'other', label: t('otherCourseStatuses'), value: counts.other, icon: '⋯' },
+  ]
 
   function createdCourse() {
     setShowCourseForm(false)
@@ -155,8 +167,7 @@ export default function InstructorDashboard({ mode = 'courses' }) {
         <article className="metric-card"><span className="metric-icon metric-icon-rose" aria-hidden="true">▦</span><div><span className="metric-label">{t('upcomingMeetings')}</span><strong>{loading ? '—' : summary?.upcoming_meetings ?? 0}</strong><small>{t('scheduledOnlineSessions')}</small></div></article>
       </section> : <section className="metric-grid" aria-label={t('courseSummary')}>
         <article className="metric-card"><span className="metric-icon" aria-hidden="true">♫</span><div><span className="metric-label">{t('totalCourses')}</span><strong>{loading ? '—' : counts.all}</strong><small>{t('allYourCourses')}</small></div></article>
-        <article className="metric-card"><span className="metric-icon metric-icon-sand" aria-hidden="true">◉</span><div><span className="metric-label">{t('publishedCourses')}</span><strong>{loading ? '—' : counts.published}</strong><small>{t('visibleToLearners')}</small></div></article>
-        <article className="metric-card"><span className="metric-icon metric-icon-rose" aria-hidden="true">◷</span><div><span className="metric-label">{t('draftCourses')}</span><strong>{loading ? '—' : counts.drafts}</strong><small>{t('inProgressCourses')}</small></div></article>
+        {statusItems.filter((item) => ['published', 'drafts', 'pendingReview'].includes(item.key) || item.value > 0).map((item) => <article className="metric-card" key={item.key}><span className="metric-icon metric-icon-sand" aria-hidden="true">{item.icon}</span><div><span className="metric-label">{item.label}</span><strong>{loading ? '—' : item.value}</strong><small>{item.key === 'published' ? t('visibleToLearners') : item.key === 'drafts' ? t('inProgressCourses') : t('courseSummary')}</small></div></article>)}
       </section>}
 
       {isSummaryPage && <div className="dashboard-charts-grid">
@@ -172,12 +183,9 @@ export default function InstructorDashboard({ mode = 'courses' }) {
         {mode === 'overview' && <section className="dashboard-trend-panel instructor-course-status-chart" aria-labelledby="instructor-course-status-title">
           <div className="section-heading"><div><p className="eyebrow">{t('coursePerformance')}</p><h2 id="instructor-course-status-title">{t('courseStatusSummary')}</h2></div></div>
           {loading ? <p role="status">{t('loadingAnalytics')}</p> : <div className="course-status-chart">
-            {[
-              { label: t('publishedCourses'), value: counts.published, className: 'published' },
-              { label: t('draftCourses'), value: counts.drafts, className: 'draft' },
-            ].map((item) => <div className="course-status-row" key={item.className}>
+            {statusItems.map((item) => <div className="course-status-row" key={item.key}>
               <div><span>{item.label}</span><strong>{item.value}</strong></div>
-              <div className="course-status-track"><span className={item.className} style={{ width: `${counts.all ? Math.round((item.value / counts.all) * 100) : 0}%` }} /></div>
+              <div className="course-status-track"><span className={item.key} style={{ width: `${counts.all ? Math.round((item.value / counts.all) * 100) : 0}%` }} /></div>
             </div>)}
           </div>}
         </section>}

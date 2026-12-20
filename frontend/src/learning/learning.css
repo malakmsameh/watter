@@ -201,6 +201,11 @@
   background: #dffb65;
   color: #18211c;
 }
+.learning .ReactPiano__Key:focus-visible {
+  z-index: 2;
+  outline: 3px solid #dffb65;
+  outline-offset: 2px;
+}
 .learning .ReactPiano__NoteLabelContainer {
   width: 100%;
   text-align: center;

@@ -54,7 +54,7 @@ export default function AccountLoginPage({ role = 'student', workspace = false }
   }
 
   return (
-    <AuthLayout title={t(instructor ? 'instructorLoginTitle' : 'studentLoginTitle')}>
+    <AuthLayout className="auth-login-layout" title={t(instructor ? 'instructorLoginTitle' : 'studentLoginTitle')}>
       <p className="auth-description">{t(instructor ? 'instructorLoginDescription' : 'studentLoginDescription')}</p>
 
       <nav className="row auth-roles" aria-label={t('signInAs')}>
@@ -85,16 +85,12 @@ export default function AccountLoginPage({ role = 'student', workspace = false }
           />
         </label>
 
-        <a className="btn auth-reset-link" href="/forgot-password">{t('forgotPasswordLink')}</a>
-
-        <div style={{ height: 22 }} />
-
         <button className="btn primary" disabled={isSubmitting} type="submit">
-          {isSubmitting ? t('signingIn') : `${t('signIn')} →`}
+          {isSubmitting ? t('signingIn') : <><span>{t('signIn')}</span><span className="auth-action-arrow" aria-hidden="true">←</span></>}
         </button>
       </form>
 
-      <a className="btn" href={instructor ? '/register/instructor' : '/register'}>
+      <a className="btn auth-create-account-link" href={instructor ? '/register/instructor' : '/register'}>
         {t('createAccount')}
       </a>
     </AuthLayout>

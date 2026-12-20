@@ -7,11 +7,11 @@ use App\Models\Course;
 class FollowUpLessons
 {
     private const LESSONS = [
-        'Piano Foundations' => ['Your first practice routine', 'bzNKQ2FkEJI', 'piano',
-            'Combine five notes and two chords in a short practice routine.',
-            'Play C D E, then finish on C. Try it once more with your eyes on the keys.',
-            'Build a four-bar loop with C and F chords. Add a different melody on the last bar.',
-            'Warm up with the five-note scale, then alternate C and F for eight bars. Repeat at a steady tempo.'],
+        'Piano Foundations' => ['روتينك التدريبي الأول', 'bzNKQ2FkEJI', 'piano',
+            'اجمع بين تمرين الخمس نغمات ووتري دو وفا في تدريب قصير.',
+            'اعزف دو وري ومي ثم اختم بالعودة إلى دو. كرّر التمرين مع التركيز على مواضع المفاتيح.',
+            'أنشئ مقطعاً من أربع موازير يتناوب فيه وترا دو وفا، وأضف لحناً مختلفاً في المازورة الأخيرة.',
+            'ابدأ بتمرين السلم ذي الخمس نغمات، ثم بدّل بين وتري دو وفا لثماني موازير مع الحفاظ على نبض ثابت.'],
         'Guitar for Beginners' => ['Build a strumming pattern', 'n45PDizCRLw', 'guitar',
             'Keep your strumming hand moving through a chord change.',
             'Choose D. Strum twice, wait one beat and strum again.',
@@ -31,15 +31,44 @@ class FollowUpLessons
 
     public static function add(Course $course): void
     {
-        $spec = self::LESSONS[$course->title] ?? null;
+        $courseTitle = $course->title === 'أساسيات البيانو' ? 'Piano Foundations' : $course->title;
+        $spec = self::LESSONS[$courseTitle] ?? null;
         if (! $spec) {
             return;
         }
         [$title, $video, $instrument, $description, $kids, $teen, $content] = $spec;
-        $course->lessons()->firstOrCreate(['order' => 4], [
+        $lesson = $course->lessons()->where('order', 4)->first();
+        $data = [
             'title' => $title, 'youtube_id' => $video, 'practice_instrument' => $instrument,
             'content_type' => 'video', 'description' => $description, 'content' => $content,
             'group_notes' => compact('kids', 'teen'), 'status' => 'published',
-        ]);
+        ];
+
+        if ($courseTitle !== 'Piano Foundations') {
+            $course->lessons()->firstOrCreate(['order' => 4], $data);
+
+            return;
+        }
+
+        $data += [
+                'title_ar' => $title, 'title_en' => $title,
+                'description_ar' => $description, 'description_en' => $description,
+                'content_ar' => $content, 'content_en' => $content,
+                'learning_objectives' => ['اعزف تمريناً قصيراً يجمع بين اللحن والأوتار.'],
+                'learning_objectives_ar' => ['اعزف تمريناً قصيراً يجمع بين اللحن والأوتار.'],
+                'learning_objectives_en' => ['اعزف تمريناً قصيراً يجمع بين اللحن والأوتار.'],
+                'source_locale' => 'ar', 'translation_status' => 'approved',
+        ];
+
+        // Translate only the known demo lesson, preserving an instructor's edits.
+        if ($lesson && ! in_array($lesson->title, ['Your first practice routine', $title], true)) {
+            return;
+        }
+
+        if ($lesson) {
+            $lesson->update($data);
+        } else {
+            $course->lessons()->create(['order' => 4, ...$data]);
+        }
     }
 }

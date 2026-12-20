@@ -96,8 +96,9 @@ export default function QuizLibrary({ section, id }) {
     {loading && <p role="status">{t('student.loading')}</p>}
     {error && <div className="student-error" role="alert">{error} <button className="student-button" onClick={() => window.location.reload()}>{t('tryAgain')}</button></div>}
     {!loading && !error && items.length === 0 && <p className="student-card">{empty}</p>}
-    {!error && <div className="student-grid">{items.map(item => <article key={item.id} className="student-card student-list-card">
-      <h2 dir="auto">{item.title}</h2>
+    {!error && <div className="student-grid">{items.map(item => <article key={item.id} className="student-card student-list-card quiz-library-card">
+      <span className="quiz-library-icon" aria-hidden="true">{isLesson ? '◇' : isCourse ? '♫' : '▤'}</span>
+      <div className="quiz-library-copy"><h2 dir="auto">{item.title}</h2><small>{isLesson ? t('quizForLesson') : isCourse ? t('lessonsInCourse') : t('quizCourse')}</small></div>
       {isLesson && <><QuizFacts quiz={item} />{item.description && <p className="student-muted">{item.description}</p>}</>}
       <a className="student-button primary" href={href + item.id}>{label}</a>
     </article>)}</div>}

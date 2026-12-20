@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ControlledPiano } from 'react-piano'
 import 'react-piano/dist/styles.css'
 
 const keys = 'awsedftgyhujk'
 const names = 'C C♯ D D♯ E F F♯ G G♯ A A♯ B C'.split(' ')
+const namesArabic = ['دو', 'دو دييز', 'ري', 'ري دييز', 'مي', 'فا', 'فا دييز', 'صول', 'صول دييز', 'لا', 'لا دييز', 'سي', 'دو']
 
 export default function Piano({ initialOctave = 4 }) {
   const [octave, setOctave] = useState(initialOctave)
@@ -11,6 +12,8 @@ export default function Piano({ initialOctave = 4 }) {
   const [active, setActive] = useState([])
   const [error, setError] = useState('')
   const sound = useRef(null)
+  const keyboard = useRef(null)
+  const accessibleHeld = useRef(new Set())
   const first = 12 * (octave + 1)
   function play(note) {
     try {
@@ -46,36 +49,69 @@ export default function Piano({ initialOctave = 4 }) {
       setError('الصوت غير متاح. تحقق من إعدادات المتصفح.')
     }
   }
-  function stop(note) {
+  const stop = useCallback((note) => {
     const voices = sound.current?.voices
     voices?.get(note)?.()
     voices?.delete(note)
-  }
+  }, [])
   function press(note) {
     setActive((notes) => (notes.includes(note) ? notes : [...notes, note]))
   }
-  function release(note) {
+  const release = useCallback((note) => {
+    stop(note)
     setActive((notes) => notes.filter((n) => n !== note))
-  }
+  }, [stop])
+  const releaseAll = useCallback(() => {
+    for (const note of [...(sound.current?.voices.keys() || [])]) stop(note)
+    accessibleHeld.current.clear()
+    setActive([])
+  }, [stop])
   useEffect(() => {
-    const reset = () => setActive([])
+    const reset = () => releaseAll()
+    const visibilityChanged = () => {
+      if (document.hidden) reset()
+    }
     function keyUp(event) {
       const index = keys.indexOf(event.key.toLowerCase())
       if (index >= 0) release(first + index)
+      if (event.key === 'Enter' || event.key === ' ') {
+        for (const note of accessibleHeld.current) release(note)
+        accessibleHeld.current.clear()
+      }
     }
     window.addEventListener('blur', reset)
     window.addEventListener('keyup', keyUp)
-    document.addEventListener('visibilitychange', reset)
+    document.addEventListener('visibilitychange', visibilityChanged)
     return () => {
       window.removeEventListener('blur', reset)
       window.removeEventListener('keyup', keyUp)
-      document.removeEventListener('visibilitychange', reset)
+      document.removeEventListener('visibilitychange', visibilityChanged)
+      reset()
     }
-  }, [first])
+  }, [first, release, releaseAll])
+  useEffect(() => {
+    const pianoKeys = keyboard.current?.querySelectorAll('.ReactPiano__Key') || []
+    pianoKeys.forEach((pianoKey) => {
+      const label = pianoKey.querySelector('[data-note]')
+      const note = Number(label?.dataset.note)
+      const shortcut = label?.dataset.shortcut
+      if (!Number.isFinite(note)) return
+      const index = note - first
+      const noteName = namesArabic[index]
+      const noteOctave = Math.floor(note / 12) - 1
+      pianoKey.setAttribute('role', 'button')
+      pianoKey.setAttribute('tabindex', '0')
+      pianoKey.setAttribute('aria-label', `مفتاح ${noteName}، ${names[index]}${noteOctave}${shortcut ? `، مفتاح الاختصار ${shortcut}` : ''}`)
+      pianoKey.setAttribute('aria-pressed', String(active.includes(note)))
+      if (shortcut) pianoKey.setAttribute('aria-keyshortcuts', `${shortcut} Enter Space`)
+    })
+  }, [active, first])
   useEffect(
     () => () => {
+      for (const stopVoice of sound.current?.voices.values() || []) stopVoice()
       sound.current?.context.close()
       sound.current = null
+      accessibleHeld.current.clear()
     },
     [],
   )
@@ -86,16 +122,34 @@ export default function Piano({ initialOctave = 4 }) {
       ?.querySelector('[data-note]')
     if (label) action(Number(label.dataset.note))
   }
+  function accessibleKeyDown(event) {
+    if ((event.key !== 'Enter' && event.key !== ' ') || event.repeat) return
+    const pianoKey = event.target.closest('.ReactPiano__Key')
+    const note = Number(pianoKey?.querySelector('[data-note]')?.dataset.note)
+    if (!pianoKey || !Number.isFinite(note)) return
+    event.preventDefault()
+    accessibleHeld.current.add(note)
+    press(note)
+    play(note)
+  }
+  function accessibleBlur(event) {
+    const pianoKey = event.target.closest?.('.ReactPiano__Key')
+    const note = Number(pianoKey?.querySelector('[data-note]')?.dataset.note)
+    if (pianoKey && accessibleHeld.current.has(note)) {
+      accessibleHeld.current.delete(note)
+      release(note)
+    }
+  }
   return (
-    <section className="instrument" aria-label="تمرين البيانو">
+    <section className="instrument instrument-piano" aria-label="تمرين البيانو">
       <div className="tools">
         <strong>تمرين البيانو</strong>
         <label>
-          Octave{' '}
+          الأوكتاف{' '}
           <select
             value={octave}
             onChange={(e) => {
-              setActive([])
+              releaseAll()
               setOctave(Number(e.target.value))
             }}
           >
@@ -105,7 +159,7 @@ export default function Piano({ initialOctave = 4 }) {
           </select>
         </label>
         <label>
-          Volume{' '}
+          مستوى الصوت{' '}
           <input
             type="range"
             value={volume}
@@ -118,7 +172,10 @@ export default function Piano({ initialOctave = 4 }) {
         </label>
       </div>
       <div
+        ref={keyboard}
         className="keys"
+        onKeyDownCapture={accessibleKeyDown}
+        onBlurCapture={accessibleBlur}
         onTouchStartCapture={(e) => touch(e, press)}
         onTouchEndCapture={(e) => touch(e, release)}
         onTouchCancelCapture={(e) => touch(e, release)}
@@ -136,7 +193,7 @@ export default function Piano({ initialOctave = 4 }) {
           playNote={play}
           stopNote={stop}
           renderNoteLabel={({ midiNumber, keyboardShortcut }) => (
-            <span data-note={midiNumber}>
+            <span data-note={midiNumber} data-shortcut={keyboardShortcut}>
               {names[midiNumber - first]}
               <br />
               {keyboardShortcut.toUpperCase()}
@@ -145,8 +202,7 @@ export default function Piano({ initialOctave = 4 }) {
         />
       </div>
       <small>
-        Play C{octave} to C{octave + 1} · Tap the keys or use A W S E D F T G Y
-        H U J K
+        اعزف من C{octave} إلى C{octave + 1} باستخدام اللمس أو مفاتيح A W S E D F T G Y H U J K.
       </small>
       {error && <p role="alert">{error}</p>}
     </section>

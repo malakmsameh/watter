@@ -3,7 +3,8 @@ import SignOutButton from '../../auth/SignOutButton'
 import '../../workspace/workspace.css'
 import InstructorHeaderTools from './InstructorHeaderTools'
 import InstructorSidebar from './InstructorSidebar'
-import { InstructorSettingsBar, InstructorThemeToggle } from './InstructorSettingsBar'
+import { InstructorThemeToggle } from './InstructorSettingsBar'
+import WattarLogo from '../../components/WattarLogo'
 
 export default function InstructorPageLayout({ account, page, title, description, actions, children }) {
   const { t } = useTranslation()
@@ -12,11 +13,11 @@ export default function InstructorPageLayout({ account, page, title, description
     <div className="workspace-shell dashboard-app instructor-course-shell instructor-layout">
       <InstructorSidebar account={account} />
       <main className="workspace-main dashboard-main">
-        <InstructorSettingsBar />
         <header className="workspace-topbar dashboard-topbar">
+          <WattarLogo className="workspace-brand instructor-topbar-brand" href="/instructor" label={t('instructorDashboard')} />
           <div className="breadcrumb"><span>{t('workspace')}</span><span aria-hidden="true">/</span><strong>{page}</strong></div>
           <div className="topbar-actions">
-            <a className="button button-primary schedule-meeting-shortcut" href="/instructor/agenda">{t('createOnlineMeeting')}</a>
+            <a className="instructor-icon-link" href="/instructor/agenda" aria-label={t('createOnlineMeeting')} title={t('createOnlineMeeting')}>＋</a>
             <InstructorHeaderTools />
             <InstructorThemeToggle />
             <SignOutButton role="instructor" />

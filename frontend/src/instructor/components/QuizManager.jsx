@@ -548,9 +548,13 @@ export default function QuizManager({ lesson, course, lessons = [], onClose, sho
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="quiz-notice" role="status">{notice}</p>}
     {!selectedQuiz ? <>
-      <div className="quiz-ai-toolbar">
-        <div><strong>{t('quizAiGenerate')}</strong><p className="muted-note">{t('quizAiHelp', { course: course?.title || '' })}</p></div>
-        <button type="button" className="button button-outline" disabled={aiLoading || aiSaving} aria-expanded={aiOpen} onClick={() => setAiOpen((open) => !open)}>{aiOpen ? t('cancel') : t('quizAiGenerate')}</button>
+      <div className="quiz-create-choice" aria-label={t('quizCreationMethod')}>
+        <button type="button" className={!aiOpen ? 'selected' : ''} aria-pressed={!aiOpen} onClick={() => { setAiOpen(false); setAiPreview(null) }}>
+          <strong>{t('quizCreateManually')}</strong><small>{t('quizCreateManuallyHint')}</small>
+        </button>
+        <button type="button" className={aiOpen ? 'selected' : ''} aria-pressed={aiOpen} disabled={aiLoading || aiSaving} onClick={() => setAiOpen(true)}>
+          <strong>{t('quizAiGenerate')}</strong><small>{t('quizAiHelp', { course: course?.title || '' })}</small>
+        </button>
       </div>
       {aiOpen && !aiPreview && <AiQuizForm lesson={lesson} lessons={lessons} form={aiForm} onChange={setAiForm} onSubmit={generateAiQuiz} loading={aiLoading} onCancel={() => setAiOpen(false)} />}
       {aiLoading && <p className="muted-note" role="status">{t('quizAiGenerating')}</p>}
@@ -559,7 +563,7 @@ export default function QuizManager({ lesson, course, lessons = [], onClose, sho
       {quizList?.data.length === 0 && <p className="muted-note">{t('noQuizzesYet')}</p>}
       <div className="quiz-list">{quizList?.data.map(quiz => <button className="quiz-list-item" key={quiz.id} type="button" disabled={saving} onClick={() => openQuiz(quiz)}><span><strong>{quiz.title}</strong><small>{t('status_' + quiz.status)} · {quiz.questions_count} {t('questions')}</small></span><span aria-hidden="true">›</span></button>)}</div>
       {quizList && <Pagination currentPage={quizList.current_page} lastPage={quizList.last_page} total={quizList.total} onPageChange={loadQuizzes} />}
-      <form className="compact-form" onSubmit={saveQuiz}><h4>{t('createQuiz')}</h4><QuizFields form={quizForm} onChange={setQuizForm} disabled={saving} /><button className="button button-primary" disabled={saving}>{saving ? t('saving') : t('createQuiz')}</button></form>
+      {!aiOpen && !aiPreview && <form className="compact-form quiz-manual-create" onSubmit={saveQuiz}><h4>{t('createQuiz')}</h4><p className="muted-note">{t('quizCreateManuallyHint')}</p><QuizFields form={quizForm} onChange={setQuizForm} disabled={saving} /><button className="button button-primary" disabled={saving}>{saving ? t('saving') : t('createQuiz')}</button></form>}
     </> : <>
       <div className="quiz-action-row"><button className="text-button" type="button" disabled={saving} onClick={backToList}>{t('allQuizzes')}</button><a className="text-button" href="#quiz-gradebook">{t('quizGradebook')}</a></div>
       {hasAttempts && <p className="quiz-lock-note" role="status">{t('quizLockedAttempts')}</p>}

@@ -26,6 +26,7 @@ export default function StudentCourseLayout({ page, children, homeHref = '/', st
 
   const role = account?.role
   const isStudent = role === 'student'
+  const brandHref = role === 'instructor' ? '/instructor' : role === 'admin' ? '/admin' : role === 'student' ? '/student/home' : '/'
   const menuItems = role
     ? navigationItemsFor(role, t)
     : [
@@ -78,7 +79,7 @@ export default function StudentCourseLayout({ page, children, homeHref = '/', st
 
       <div className="student-course-main">
         <header className="student-course-header">
-          <WattarLogo className={`student-header-brand${isStudent ? ' student-header-brand-mobile' : ''}`} label={t('brandHome')} />
+          <WattarLogo className={`student-header-brand${isStudent ? ' student-header-brand-mobile' : ''}`} href={brandHref} label={role === 'instructor' ? t('instructorDashboard') : t('brandHome')} />
           <button
             className="student-mobile-menu-toggle"
             type="button"
@@ -110,14 +111,6 @@ export default function StudentCourseLayout({ page, children, homeHref = '/', st
           </nav>}
         </header>
         <main className="student-course-content">{children}</main>
-        {isStudent && <nav className="student-mobile-bottom-nav" aria-label={t('mainNavigation')}>
-          {links.slice(0, 4).map((link) => (
-            <a key={link.page} href={link.href} aria-current={currentPage === link.page ? 'page' : undefined}>
-              <span aria-hidden="true">{link.icon}</span>
-              <small>{link.label}</small>
-            </a>
-          ))}
-        </nav>}
       </div>
     </div>
   )

@@ -55,12 +55,13 @@ export default function QuizDetails({ quizId }) {
     {error && <p className="student-error" role="alert">{error}</p>}
     {!quiz && !error && <p role="status">{t('student.loading')}</p>}
     {quiz && <>
-      <h1 dir="auto">{quiz.title}</h1>
-      <section className="student-card student-instructions">
+      <section className="student-card student-instructions student-quiz-detail">
+        <p className="student-kicker">{t('quizForLesson')}</p>
+        <h1 dir="auto">{quiz.title}</h1>
         <h2>{t('student.instructions')}</h2>
         {quiz.description && <p>{quiz.description}</p>}
         <QuizFacts quiz={quiz} />
-        <p>{t('student.questionCount', { count: quiz.questions.length })}</p>
+        <p className="quiz-question-count">{t('student.questionCount', { count: quiz.questions.length })}</p>
         <ul><li>{t('student.instructionAnswer')}</li><li>{t('student.instructionSave')}</li><li>{t('student.instructionTimer')}</li></ul>
         {limitReached ? <p role="status" className="student-notice">{t('student.limitReached')}</p> : <button className="student-button primary" disabled={starting} onClick={start}>{starting ? t('student.loading') : startLabel}</button>}
       </section>

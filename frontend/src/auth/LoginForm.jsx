@@ -53,7 +53,7 @@ export default function LoginForm({ role }) {
         <p className="login-art-footer">{t('loginArtFooter')}</p>
       </section>
       <section className="login-form-panel">
-        <a className="login-back-link" href="/">← {t('backToHome')}</a>
+        <a className="login-back-link" href="/"><span>{t('backToHome')}</span><span className="auth-action-arrow" aria-hidden="true">→</span></a>
         <div className="login-form-wrap">
           <p className="eyebrow">{t(labelKey)}</p>
           <h2>{t('welcomeBack')}</h2>

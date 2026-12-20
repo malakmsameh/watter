@@ -176,16 +176,27 @@ class DatabaseSeeder extends Seeder
             $category = $categories->firstWhere('name_en', $spec[2]);
             $instructor = $approvedInstructors[$index % $approvedInstructors->count()];
 
-            return Course::query()->updateOrCreate(
-                ['instructor_id' => $instructor->id, 'title' => $spec[0]],
-                [
+            $isPianoFoundations = $spec[0] === 'Piano Foundations';
+            $courseTitle = $isPianoFoundations ? $spec[1] : $spec[0];
+            $courseDescription = $isPianoFoundations
+                ? 'تعلّم أساسيات البيانو وقراءة النغمات والإيقاع وعزف ألحان وأوتار بسيطة.'
+                : "A complete {$spec[0]} learning course.";
+            $course = Course::query()
+                ->where('instructor_id', $instructor->id)
+                ->where(fn ($query) => $query->where('title', $spec[0])->orWhere('title_ar', $spec[1]))
+                ->first() ?? new Course;
+            $course->fill([
+                    'instructor_id' => $instructor->id,
                     'category_id' => $category->id,
-                    'description' => "A complete {$spec[0]} learning course.",
-                    'title_en' => $spec[0],
+                    'title' => $courseTitle,
+                    'description' => $courseDescription,
+                    'title_en' => $isPianoFoundations ? $spec[1] : $spec[0],
                     'title_ar' => $spec[1],
-                    'description_en' => "A complete {$spec[0]} learning course.",
-                    'description_ar' => "دورة تعليمية متكاملة: {$spec[1]}.",
-                    'source_locale' => 'en',
+                    'description_en' => $courseDescription,
+                    'description_ar' => $isPianoFoundations
+                        ? $courseDescription
+                        : "دورة تعليمية متكاملة: {$spec[1]}.",
+                    'source_locale' => $isPianoFoundations ? 'ar' : 'en',
                     'translation_status' => 'approved',
                     'is_featured' => $index < 2,
                     'thumbnail' => match ($category->slug) {
@@ -198,8 +209,10 @@ class DatabaseSeeder extends Seeder
                     'level' => $spec[4],
                     'status' => $spec[5],
                     'submitted_at' => $spec[5] === 'pending_review' ? now()->subHour() : null,
-                ]
-            );
+                ]);
+            $course->save();
+
+            return $course->refresh();
         });
 
         $courses->each(function (Course $course) {
@@ -215,7 +228,7 @@ class DatabaseSeeder extends Seeder
                         'description_en' => "Core lesson {$order} for {$course->title}.",
                         'description_ar' => "الدرس {$order} من دورة {$course->title_ar}.",
                         'content' => "Lesson {$order} learning content and step-by-step exercises.",
-                        'content_type' => str_starts_with($course->title, 'Piano') ? 'piano' : 'text',
+                        'content_type' => str_starts_with($course->title, 'Piano') || $course->category->slug === 'piano' ? 'piano' : 'text',
                         'content_en' => "Lesson {$order} learning content and step-by-step exercises.",
                         'content_ar' => "محتوى الدرس {$order} مع تمارين تدريجية.",
                         'video_url' => match ($course->category->slug) {
@@ -231,8 +244,17 @@ class DatabaseSeeder extends Seeder
                         'status' => 'published',
                         'group_notes' => GroupNotes::forLesson($course->title, $order),
                         ...InstrumentLessons::fields($course->title, $order),
-                        ...($course->title === 'Piano Foundations' ? [
+                        ...($order === 1 ? SeedLessonContent::fields($course->title) : []),
+                        ...($course->title === 'أساسيات البيانو' ? [
                             ...PianoFoundations::LESSONS[$order],
+                            'title_ar' => PianoFoundations::LESSONS[$order]['title'],
+                            'title_en' => PianoFoundations::LESSONS[$order]['title'],
+                            'description_ar' => PianoFoundations::LESSONS[$order]['description'],
+                            'description_en' => PianoFoundations::LESSONS[$order]['description'],
+                            'content_ar' => PianoFoundations::LESSONS[$order]['content'],
+                            'content_en' => PianoFoundations::LESSONS[$order]['content'],
+                            'source_locale' => 'ar',
+                            'translation_status' => 'approved',
                             'content_type' => 'video',
                             'practice_piano' => true,
                         ] : []),
@@ -263,7 +285,7 @@ class DatabaseSeeder extends Seeder
                     $quiz = Quiz::query()->updateOrCreate(
                         ['lesson_id' => $lesson->id],
                         [
-                            'title' => "اختبار: {$lesson->title}",
+                            'title' => 'اختبار: '.$lesson->localizedTitle('ar'),
                             'description' => 'اختبار قصير للتأكد من فهم الدرس.',
                             'passing_score' => 70,
                             'total_marks' => 30,
@@ -273,20 +295,25 @@ class DatabaseSeeder extends Seeder
                         ]
                     );
 
-                    for ($questionOrder = 1; $questionOrder <= 3; $questionOrder++) {
+                    foreach (SeedQuizContent::forCourse($course->title) as $questionIndex => $questionSpec) {
+                        $questionOrder = $questionIndex + 1;
                         $question = Question::query()->updateOrCreate(
                             ['quiz_id' => $quiz->id, 'order' => $questionOrder],
                             [
-                                'question_text' => "السؤال {$questionOrder}: أي العبارات الآتية صحيحة؟",
+                                'question_text' => $questionSpec['question'],
                                 'question_type' => 'multiple_choice',
+                                'difficulty' => 'easy',
                                 'marks' => 10,
-                                'explanation' => 'راجع محتوى الدرس لمعرفة الفكرة الصحيحة.',
+                                'explanation' => $questionSpec['explanation'],
                             ]
                         );
                         $options = $question->options()->orderBy('id')->get();
-                        for ($optionOrder = 1; $optionOrder <= 3; $optionOrder++) {
-                            $option = $options->get($optionOrder - 1);
-                            $optionData = ['option_text' => "الخيار {$optionOrder}", 'is_correct' => $optionOrder === 1];
+                        foreach ($questionSpec['options'] as $optionOrder => $optionText) {
+                            $option = $options->get($optionOrder);
+                            $optionData = [
+                                'option_text' => $optionText,
+                                'is_correct' => $optionOrder === $questionSpec['correct'],
+                            ];
                             if ($option) {
                                 $option->update($optionData);
                             } else {

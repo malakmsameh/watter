@@ -15,7 +15,7 @@ export default function PublicLandingPage() {
   const [account, setAccount] = useState(undefined)
   const locale = i18n.resolvedLanguage || 'ar'
   const features = t('features', { returnObjects: true })
-  const workspaceHref = account?.role === 'admin' ? '/admin' : account?.role === 'instructor' ? '/instructor/courses' : '/student/home'
+  const workspaceHref = account?.role === 'admin' ? '/admin' : account?.role === 'instructor' ? '/instructor' : '/student/home'
   const workspaceLabel = account?.role === 'admin' ? t('adminDashboard') : account?.role === 'instructor' ? t('manageCourses') : t('studentWorkspace')
   const navigationItems = navigationItemsFor(account?.role, t)
 
@@ -27,7 +27,15 @@ export default function PublicLandingPage() {
   useEffect(() => {
     let active = true
     apiRequest('/api/v1/session')
-      .then((result) => { if (active) setAccount(apiData(result)) })
+      .then((result) => {
+        if (!active) return
+        const session = apiData(result)
+        if (session?.role === 'instructor' || session?.role === 'admin') {
+          window.location.replace(session.role === 'admin' ? '/admin' : '/instructor')
+          return
+        }
+        setAccount(session)
+      })
       .catch(() => { if (active) setAccount(null) })
     return () => { active = false }
   }, [])
@@ -35,7 +43,7 @@ export default function PublicLandingPage() {
   return (
     <main className="public-landing">
       <header className="public-header">
-        <WattarLogo className="public-brand" label={t('brandHome')} />
+        <WattarLogo className="public-brand" href={account?.role === 'student' ? '/student/home' : '/'} label={t('brandHome')} />
         <button className="public-menu-toggle" type="button" aria-expanded={menuOpen}
           disabled={account === undefined}
           aria-controls="public-navigation" aria-label={menuOpen ? t('closeMenu') : t('openMenu')}

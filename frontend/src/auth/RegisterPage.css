@@ -114,6 +114,32 @@
   padding: 28px 0 24px;
 }
 
+.auth-login-layout .register-main {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  column-gap: 12px;
+}
+
+.auth-login-layout .register-main > h1,
+.auth-login-layout .register-main > .auth-description,
+.auth-login-layout .register-main > .auth-roles,
+.auth-login-layout .register-main > form {
+  grid-column: 1 / -1;
+}
+
+.auth-login-layout .auth-create-account-link,
+.auth-login-layout .auth-return-navigation {
+  width: 100%;
+  min-width: 0;
+  grid-row: 5;
+}
+
+.auth-login-layout .auth-create-account-link { grid-column: 1; }
+.auth-login-layout .auth-return-navigation { grid-column: 2; }
+.auth-login-layout .auth-return-navigation .btn { width: 100%; min-width: 0; gap: 6px; }
+.auth-action-arrow { display:inline-block; flex:0 0 auto; direction:ltr; unicode-bidi:isolate; }
+
 .auth-register-page .heading {
   margin-bottom: 28px;
 }

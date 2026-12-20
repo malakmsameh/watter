@@ -26,6 +26,16 @@ class InstructorDashboardController extends Controller
         $enrollments = Enrollment::query()->whereIn('course_id', $courseIds);
         $activeLearners = (clone $enrollments)->whereIn('status', ['active', 'completed'])->distinct('user_id')->count('user_id');
         $enrollmentCount = (clone $enrollments)->count();
+        $courseStatuses = [
+            'published' => (clone $courses)->where('status', 'published')->count(),
+            'drafts' => (clone $courses)->where('status', 'draft')->count(),
+            'pending_review' => (clone $courses)->where('status', 'pending_review')->count(),
+            'archived' => (clone $courses)->where('status', 'archived')->count(),
+            'rejected' => (clone $courses)->where('status', 'rejected')->count(),
+        ];
+        $knownCourseCount = array_sum($courseStatuses);
+        $courseStatuses['total'] = (clone $courses)->count();
+        $courseStatuses['other'] = max(0, $courseStatuses['total'] - $knownCourseCount);
         $expectedLessonProgress = Enrollment::query()
             ->whereIn('enrollments.course_id', $courseIds)
             ->whereIn('enrollments.status', ['active', 'completed'])
@@ -55,11 +65,7 @@ class InstructorDashboardController extends Controller
         })->values();
 
         return ApiResponse::success([
-            'courses' => [
-                'total' => (clone $courses)->count(),
-                'published' => (clone $courses)->where('status', 'published')->count(),
-                'drafts' => (clone $courses)->where('status', 'draft')->count(),
-            ],
+            'courses' => $courseStatuses,
             'active_learners' => $activeLearners,
             'course_completion' => $expectedLessonProgress > 0 ? min(100, (int) round($completedLessonProgress / $expectedLessonProgress * 100)) : 0,
             'average_rating' => $averageRating === null ? null : round((float) $averageRating, 1),

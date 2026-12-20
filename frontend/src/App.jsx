@@ -18,7 +18,6 @@ import InstructorRegisterPage from './auth/InstructorRegisterPage'
 import AccountLoginPage from './auth/StudentLoginPage'
 import StudentOnboardingPage from './auth/StudentOnboardingPage'
 import InstructorSettingsPage from './instructor/pages/InstructorSettingsPage'
-import PasswordRecoveryPage from './auth/PasswordRecoveryPage'
 import PublicLandingPage from './courses/PublicLandingPage'
 import './App.css'
 import './dashboard.css'
@@ -39,8 +38,6 @@ function App() {
   if (path === '/student/login') return <AccountLoginPage workspace />
   if (path === '/student' || path.startsWith('/student/')) return <StudentApp path={path} />
   if (path === '/register') return <RegisterPage />
-  if (path === '/forgot-password') return <PasswordRecoveryPage />
-  if (path === '/reset-password') return <PasswordRecoveryPage reset />
   if (path === '/register/instructor') return <InstructorRegisterPage />
   if (path === '/login') return <AccountLoginPage />
   if (path === '/onboarding') return guard('student', <StudentOnboardingPage />)

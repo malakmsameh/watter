@@ -1,21 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-export function InstructorSettingsBar() {
-  const { t } = useTranslation()
-  const [mode, setMode] = useState(() => {
-    try { return localStorage.getItem('wattar.mode') || 'advanced' } catch { return 'advanced' }
-  })
-  function updateMode(event) {
-    const next = event.target.value
-    setMode(next)
-    try { localStorage.setItem('wattar.mode', next) } catch { /* Keep the selection in this view. */ }
-  }
-  return <div className="instructor-settings">
-    <label htmlFor="learning-mode">{t('learningMode')}<select id="learning-mode" value={mode} onChange={updateMode}><option value="kids">{t('kidsMode')}</option><option value="teen">{t('teenMode')}</option><option value="advanced">{t('advancedMode')}</option></select></label>
-  </div>
-}
-
 export function InstructorThemeToggle() {
   const { t } = useTranslation()
   const [dark, setDark] = useState(() => {

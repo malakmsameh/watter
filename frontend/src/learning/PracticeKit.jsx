@@ -116,7 +116,7 @@ export default function PracticeKit({ instrument }) {
     [],
   )
   return (
-    <div className="instrument">
+    <div className={`instrument ${guitar ? 'instrument-guitar' : 'instrument-drums'}`}>
       {guitar && (
         <div className="tools">
           <label>
@@ -149,7 +149,7 @@ export default function PracticeKit({ instrument }) {
         <div className="guitar-board-scroll" role="region" aria-label={t('practice.fretboard')} tabIndex={0}>
           <div className="guitar-fretboard">
             {[5, 4, 3, 2, 1, 0].map((stringIndex) => (
-              <div className="guitar-string-row" key={stringIndex}>
+              <div className="guitar-string-row" key={stringIndex} data-string={stringIndex}>
                 <strong>{t(`practice.string_${stringIndex}`)}</strong>
                 {Array.from({ length: 13 }, (_, fret) => {
                   const midi = tuningNotes[stringIndex] + fret
@@ -159,12 +159,14 @@ export default function PracticeKit({ instrument }) {
                     type="button"
                     className={isChordTone ? 'guitar-fret is-chord-tone' : 'guitar-fret'}
                     data-sound={isChordTone ? keys[5 - stringIndex] : undefined}
+                    data-fret={fret}
+                    data-inlay={[3, 5, 7, 9, 12].includes(fret) ? 'true' : undefined}
                     aria-label={`${t(`practice.string_${stringIndex}`)}, ${t(`practice.fret_${fret}`)}, ${pitches[midi % 12]}`}
                     aria-pressed={isChordTone}
                     onPointerDown={(event) => { if (event.button === 0) playFret(stringIndex, fret) }}
                     onClick={(event) => { if (event.detail === 0) playFret(stringIndex, fret) }}
                   >
-                    {fret === 0 ? pitches[midi % 12] : fret}
+                    <span className="guitar-fret-label">{fret === 0 ? pitches[midi % 12] : fret}</span>
                   </button>
                 })}
               </div>
@@ -173,8 +175,8 @@ export default function PracticeKit({ instrument }) {
         </div>
       ) : (
         <div className="pads">
-          {[...keys].map((key, i) => <button key={key} data-sound={key} onPointerDown={(e) => { if (e.button === 0) play(i) }} onClick={(e) => { if (e.detail === 0) play(i) }}>
-            <b>{key.toUpperCase()}</b>{t(`practice.drum_${i}`)}
+          {[...keys].map((key, i) => <button key={key} className={`drum-pad drum-pad-${i}`} data-drum={['kick', 'snare-left', 'snare-right', 'hi-hat', 'tom'][i]} data-sound={key} aria-label={`${t(`practice.drum_${i}`)}، ${key.toUpperCase()}`} onPointerDown={(e) => { if (e.button === 0) play(i) }} onClick={(e) => { if (e.detail === 0) play(i) }}>
+            <b>{key.toUpperCase()}</b><span>{t(`practice.drum_${i}`)}</span>
           </button>)}
         </div>
       )}

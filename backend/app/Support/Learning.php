@@ -44,12 +44,15 @@ class Learning
         $access = $enrollment && self::entitled($enrollment);
         $done = $enrollment ? $enrollment->progress()->where('is_completed', true)->pluck('lesson_id')->flip() : collect();
         $lessons = self::published($course)->get(['id', 'title', 'order', 'content_type', 'duration'])
-            ->map(fn ($lesson, $i) => [
-                ...$lesson->toArray(),
-                'preview' => $i < self::PREVIEWS,
-                'locked' => ! ($manage || $access || $i < self::PREVIEWS),
-                'completed' => $done->has($lesson->id),
-            ]);
+            ->map(function (Lesson $lesson, int $i) use ($manage, $access, $done) {
+                return [
+                    ...$lesson->toArray(),
+                    'title' => $lesson->localizedTitle('ar'),
+                    'preview' => $i < self::PREVIEWS,
+                    'locked' => ! ($manage || $access || $i < self::PREVIEWS),
+                    'completed' => $done->has($lesson->id),
+                ];
+            });
         $total = $lessons->count();
         $count = $lessons->where('completed', true)->count();
         $available = $lessons->where('locked', false);

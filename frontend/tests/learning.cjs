@@ -14,13 +14,28 @@ async function check(browser, mobile) {
   page.setDefaultTimeout(4000)
   const errors = []
   page.on('pageerror', (e) => errors.push(e.message))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+  page.on('requestfailed', (request) => {
+    const url = new URL(request.url())
+    if (url.hostname === 'wattar.test' && url.pathname !== '/favicon.svg') {
+      errors.push(`Request failed: ${request.url()}`)
+    }
+  })
+  page.on('response', (response) => {
+    if (new URL(response.url()).hostname === 'wattar.test' && response.status() >= 400) {
+      errors.push(`HTTP ${response.status()}: ${response.url()}`)
+    }
+  })
   let completed = false
   let editing = false
   const lesson = {
     id: 1,
-    title: 'First steps',
-    content: 'Adult notes',
-    group_notes: { kids: 'Tap C', teen: 'Loop the notes' },
+    title: 'خطواتك الأولى',
+    description: 'تعرّف إلى النغمات الأساسية.',
+    content: 'محتوى موسيقي للكبار',
+    group_notes: { kids: 'اعزف نغمة دو', teen: 'كرّر النغمات بإيقاع ثابت' },
     order: 1,
     content_type: 'video',
     practice_piano: true,
@@ -43,7 +58,7 @@ async function check(browser, mobile) {
       ]
       const data = p.endsWith('/learning')
         ? {
-            course: { title: 'Piano Foundations' },
+            course: { title: 'أساسيات البيانو' },
             can_manage: editing,
             role: editing ? 'instructor' : 'student',
             has_access: editing,
@@ -63,7 +78,9 @@ async function check(browser, mobile) {
     }
     const file = p.startsWith('/wattar/')
       ? p
-      : 'frontend/dist' + (p.startsWith('/assets/') ? p : '/index.html')
+      : p === '/favicon.svg' || p === '/icons.svg'
+        ? 'frontend/dist' + p
+        : 'frontend/dist' + (p.startsWith('/assets/') ? p : '/index.html')
     return route.fulfill({ path: path.join(root, file) })
   })
   await page.addInitScript(() => {
@@ -97,17 +114,26 @@ async function check(browser, mobile) {
     .waitFor()
   assert.equal(await key.count(), 0)
   await page.getByText('الدروس الثلاثة الأولى مجانية').waitFor()
-  await page.getByText('Adult notes').waitFor()
+  await page.getByText('محتوى موسيقي للكبار').waitFor()
   await page.getByText('أطفال · 5–12').click()
-  await page.getByText('Tap C').waitFor()
+  await page.getByText('اعزف نغمة دو').waitFor()
   await page.getByText('يافعون · 13–18').click()
   await page.goto(base + '/courses/1/learn')
-  await page.getByText('Loop the notes').waitFor()
+  await page.getByText('كرّر النغمات بإيقاع ثابت').waitFor()
   await page.getByText('بالغون · 19+').click()
   await page.locator('.practice button').click()
   await key.waitFor()
   await key.scrollIntoViewIfNeeded()
   await fits()
+  const pianoKeys = page.locator('.ReactPiano__Key')
+  assert.equal(await pianoKeys.count(), 13)
+  for (const pianoKey of await pianoKeys.all()) {
+    assert.equal(await pianoKey.getAttribute('role'), 'button')
+    assert.equal(await pianoKey.getAttribute('tabindex'), '0')
+    assert.match(await pianoKey.getAttribute('aria-label'), /مفتاح/)
+    assert.ok(await pianoKey.getAttribute('aria-keyshortcuts'))
+  }
+  assert.equal(await pianoKeys.first().getAttribute('aria-keyshortcuts'), 'a Enter Space')
   async function sound() {
     await page.waitForFunction(() => window.voices.length === 1)
     assert(
@@ -122,6 +148,26 @@ async function check(browser, mobile) {
   await page.keyboard.down('a')
   await sound()
   await page.keyboard.up('a')
+  await quiet()
+  await pianoKeys.first().focus()
+  await page.keyboard.down('Space')
+  await sound()
+  assert.equal(await pianoKeys.first().getAttribute('aria-pressed'), 'true')
+  await page.keyboard.up('Space')
+  await quiet()
+  await pianoKeys.first().focus()
+  await page.keyboard.down('Enter')
+  await sound()
+  await page.getByLabel('الأوكتاف').focus()
+  await quiet()
+  await page.keyboard.up('Enter')
+  await page.keyboard.down('a')
+  await page.keyboard.down('w')
+  await page.waitForFunction(() => window.voices.length === 2)
+  assert.equal(await page.locator('.ReactPiano__Key--active').count(), 2)
+  await page.keyboard.up('a')
+  await page.waitForFunction(() => window.voices.length === 1)
+  await page.keyboard.up('w')
   await quiet()
   if (mobile) {
     const cdp = await page.context().newCDPSession(page)
@@ -142,7 +188,7 @@ async function check(browser, mobile) {
     await page.mouse.up()
   }
   await quiet()
-  await page.getByLabel('Octave').selectOption('5')
+  await page.getByLabel('الأوكتاف').selectOption('5')
   await page.locator('[data-note="72"]').first().waitFor()
   await page.getByText('إكمال الدرس', { exact: false }).click()
   await page.getByText(/1 من أصل 2/).waitFor()

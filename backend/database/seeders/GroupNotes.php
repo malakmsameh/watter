@@ -6,9 +6,9 @@ class GroupNotes
 {
     private const EXERCISES = [
         'Piano Foundations' => [
-            ['Find two black keys together. Tap the white key just to their left. That is C! Play C, D, E, then walk back to C.', 'Play C D E F G and back. Try the same pattern twice, first slowly and then in time with your favourite song.'],
-            ['Play a little echo. Tap E D C, sing it, then play it again. Can you make it sound the same?', 'Play E D C D, then E E E and a rest. Loop it four times. Change the last note on the final repeat.'],
-            ['Play C, E and G like three steps. Now try them together. Listen to how the three sounds blend.', 'Loop C major and F major for four beats each. Add a short pause on beat four and switch chords in the gap.'],
+            ['ابحث عن مجموعتي المفتاحين الأسودين، ثم اضغط المفتاح الأبيض الذي يقع مباشرةً إلى يسارهما. هذا هو مفتاح دو. اعزف دو وري ومي، ثم عد إلى دو.', 'اعزف دو وري ومي وفا وصول ثم عُد نزولاً. كرّر النمط ببطء مرتين، ثم حافظ على نبض ثابت.'],
+            ['اعزف مي وري ودو، ثم غنّ النغمات وأعد عزفها. هل استطعت الحفاظ على الترتيب نفسه؟', 'اعزف مي وري ودو وري، ثم مي ثلاث مرات واترك نبضة. كرّر النمط أربع مرات مع الحفاظ على الإيقاع.'],
+            ['اعزف دو ومي وصول كل نغمة على حدة، ثم جرّب عزفها معاً واستمع إلى امتزاجها.', 'اعزف وتري دو الكبير وفا الكبير لأربع نبضات لكل منهما. اترك فاصلاً قصيراً قبل الانتقال بينهما.'],
         ],
         'Guitar for Beginners' => [
             ['Choose D. Tap strings 4, 3, 2 and 1 like a countdown. Now tap Strum. Can you hear the notes together?', 'Select D. Pick strings 4, 3, 2, 1 and then strum twice. Repeat the pattern without losing the beat.'],
@@ -29,6 +29,10 @@ class GroupNotes
 
     public static function forLesson(string $course, int $order): ?array
     {
+        if ($course === 'أساسيات البيانو') {
+            $course = 'Piano Foundations';
+        }
+
         $pair = self::EXERCISES[$course][$order - 1] ?? null;
 
         return $pair ? ['kids' => $pair[0], 'teen' => $pair[1]] : null;

@@ -6,22 +6,22 @@ class PianoFoundations
 {
     public const LESSONS = [
         1 => [
-            'title' => 'Find middle C and play five notes',
-            'description' => 'Learn the pattern of black keys, then use it to find your starting note.',
+            'title' => 'اعثر على دو الوسطى واعزف خمس نغمات',
+            'description' => 'تعرّف إلى ترتيب المفاتيح السوداء واستخدمه لتحديد نغمة البداية.',
             'youtube_id' => '4__cIAvrWHw',
-            'content' => "Watch for the group of two black keys at 1:46. The white key just to their left is C. On the practice piano, the first white key at octave 4 is middle C.\n\nTry it • Play C, D, E, F, G slowly with A S D F G. Come back down with G F D S A. Repeat twice without looking at the letters.",
+            'content' => "ابحث في الفيديو عند 1:46 عن مجموعتي المفتاحين الأسودين. المفتاح الأبيض الذي يقع مباشرةً إلى يسارهما هو دو. في بيانو التدريب، يكون أول مفتاح أبيض ضمن الأوكتاف الرابع هو دو الوسطى.\n\nتدرّب: اعزف دو، ري، مي، فا، صول ببطء باستخدام مفاتيح A وS وD وF وG. ثم عد نزولاً من صول إلى دو. كرّر التمرين مرتين مع التركيز على المفاتيح بدلاً من النظر إلى الحروف.",
         ],
         2 => [
-            'title' => 'Build a steady right-hand melody',
-            'description' => 'Use finger numbers to play a short melody without moving your whole hand.',
+            'title' => 'اعزف لحناً ثابتاً باليد اليمنى',
+            'description' => 'استخدم أرقام الأصابع لعزف لحن قصير مع إبقاء اليد في موضعها.',
             'youtube_id' => 'uxzhPg5sRhM',
-            'content' => "Pause at 3:19 for finger numbers. On a piano, your thumb is 1 and your little finger is 5. Rest your right thumb on C and let the other fingers line up over D, E, F and G.\n\nTry it • Count four even beats. Play E D C D, then E E E and rest for one beat. On the practice keyboard use D S A S, then D D D. Can you repeat it at the same speed?",
+            'content' => "توقّف عند 3:19 لمراجعة أرقام الأصابع. الإبهام هو الإصبع الأول والخنصر هو الإصبع الخامس. ضع إبهام اليد اليمنى على دو، واترك بقية الأصابع فوق ري ومي وفا وصولاً إلى صول.\n\nتدرّب: عدّ أربع نبضات متساوية. اعزف مي، ري، دو، ري، ثم اعزف مي ثلاث مرات واترك نبضة صامتة. على لوحة التدريب استخدم D وS وA وS، ثم D ثلاث مرات. كرّر اللحن مع الحفاظ على السرعة نفسها.",
         ],
         3 => [
-            'title' => 'Turn notes into chords',
-            'description' => 'Hear how a chord supports a melody and practise changing chords in time.',
+            'title' => 'حوّل النغمات إلى أوتار موسيقية',
+            'description' => 'استمع إلى دور الوتر في دعم اللحن وتدرّب على الانتقال بين الأوتار بإيقاع ثابت.',
             'youtube_id' => '5yJCM0nheL0',
-            'content' => "Listen for the chord changes in the video. A C major chord combines C, E and G. An F major chord combines F, A and C.\n\nTry it • Hold A D G together for four beats, then switch to F H K for four beats. Repeat slowly. If your keyboard limits simultaneous notes, play each chord one note at a time.",
+            'content' => "استمع في الفيديو إلى لحظات الانتقال بين الأوتار. يتكوّن وتر دو الكبير من دو ومي وصول. ويتكوّن وتر فا الكبير من فا ولا ودو.\n\nتدرّب: اعزف دو ومي وصول معاً لأربع نبضات، ثم انتقل إلى فا ولا ودو لأربع نبضات. كرّر ببطء. إذا لم تسمح لوحة التدريب بعزف النغمات معاً، اعزف نغمات كل وتر واحدة تلو الأخرى.",
         ],
     ];
 }

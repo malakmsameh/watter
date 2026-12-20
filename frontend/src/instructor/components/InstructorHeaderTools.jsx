@@ -41,6 +41,16 @@ export default function InstructorHeaderTools() {
     return () => window.clearTimeout(timer)
   }, [loadNotifications, panel])
 
+  useEffect(() => {
+    const openTools = (event) => {
+      setPanel(event.detail || '')
+      setSelected(null)
+      setError('')
+    }
+    window.addEventListener('instructor:open-tools', openTools)
+    return () => window.removeEventListener('instructor:open-tools', openTools)
+  }, [])
+
   const loadConversations = useCallback(async () => {
     try {
       const result = await apiRequest(`/api/v1/conversations?per_page=10&page=${conversationPage}`)
@@ -82,8 +92,8 @@ export default function InstructorHeaderTools() {
 
   const unread = notifications.filter((item) => !item.read_at).length
   return <div className="instructor-tools">
-    <button className={`instructor-tool${panel === 'messages' ? ' selected' : ''}`} type="button" aria-label={t('messages')} onClick={() => { setPanel(panel === 'messages' ? '' : 'messages'); setSelected(null); setError('') }}>✉ <span>{t('messages')}</span></button>
-    <button className={`instructor-tool${panel === 'notifications' ? ' selected' : ''}`} type="button" aria-label={t('notifications')} onClick={() => { setPanel(panel === 'notifications' ? '' : 'notifications'); setError('') }}>♧ <span>{t('notifications')}</span>{unread > 0 && <i>{unread}</i>}</button>
+    <button className={`instructor-tool${panel === 'messages' ? ' selected' : ''}`} type="button" aria-label={t('messages')} title={t('messages')} onClick={() => { setPanel(panel === 'messages' ? '' : 'messages'); setSelected(null); setError('') }}>✉</button>
+    <button className={`instructor-tool${panel === 'notifications' ? ' selected' : ''}`} type="button" aria-label={t('notifications')} title={t('notifications')} onClick={() => { setPanel(panel === 'notifications' ? '' : 'notifications'); setError('') }}>♧{unread > 0 && <i>{unread}</i>}</button>
     {panel && <section className="instructor-popover" aria-label={panel === 'messages' ? t('messages') : t('notifications')}>
       <div className="instructor-popover-head"><strong>{selected ? selected.user?.name || t('student') : panel === 'messages' ? t('messages') : t('notifications')}</strong>{selected ? <button type="button" onClick={() => setSelected(null)}>←</button> : panel === 'notifications' && unread > 0 ? <button type="button" onClick={() => void markAllRead()}>{t('markAllRead')}</button> : null}<button type="button" aria-label={t('close')} onClick={() => setPanel('')}>×</button></div>
       {error && <p className="instructor-tool-error" role="alert">{error}</p>}

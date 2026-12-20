@@ -101,7 +101,7 @@
 .student-rail-note a { color: var(--wattar-green); font-weight: 700; text-decoration: none; }
 .student-rail-account { display: grid; gap: 8px; margin-top: auto; }
 .student-rail-account > span { color: var(--wattar-muted); font-size: 13px; overflow-wrap: anywhere; }
-.student-course-app .signout-button { min-height: 40px; border: 1px solid var(--wattar-line); border-radius: 8px; padding: 8px 12px; background: var(--wattar-panel); color: var(--wattar-text); font: inherit; cursor: pointer; }
+.student-course-app .signout-button { min-height: 40px; border: 1px solid var(--wattar-line); border-radius: 8px; padding: 0; background: var(--wattar-panel); color: var(--wattar-text); cursor: pointer; }
 .student-course-app .signout-button:hover { border-color: var(--wattar-green); color: var(--wattar-green); }
 
 .student-course-main { min-width: 0; }
@@ -285,8 +285,7 @@
 .student-course-app .paid-enrollment-help { color:var(--wattar-muted); font-size:12px; line-height:1.6; }
 
 .student-mobile-menu-toggle,
-.student-mobile-menu,
-.student-mobile-bottom-nav { display: none; }
+.student-mobile-menu { display: none; }
 
 @media (max-width: 850px) {
   .student-course-app { grid-template-columns: 1fr; }
@@ -332,42 +331,9 @@
   .student-mobile-menu a:hover,
   .student-mobile-menu a:focus-visible { background: var(--wattar-rail); color: var(--wattar-green); }
   .student-mobile-menu a[aria-current="page"] { background: var(--wattar-rail); color: var(--wattar-green); font-weight: 700; }
-  .student-mobile-menu .signout-button { min-height: 42px; border: 0; border-radius: 7px; padding: 10px 12px; background: transparent; color: var(--wattar-text); text-align: start; font: inherit; cursor: pointer; }
+  .student-mobile-menu .signout-button { width:38px; min-height:38px; border:1px solid var(--wattar-line); border-radius:8px; padding:0; background:transparent; color:var(--wattar-text); cursor:pointer; }
   .student-mobile-menu .signout-button:hover { background: var(--wattar-rail); color: var(--wattar-green); }
-  .student-course-content { padding-bottom: 48px; }
   .student-course-app .course-carousel { grid-auto-columns: minmax(260px, 72%); }
-  .student-mobile-bottom-nav {
-    position: fixed;
-    z-index: 8;
-    inset-inline: 0;
-    inset-block-end: 0;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    border-top: 1px solid var(--wattar-line);
-    padding: 7px 8px max(7px, env(safe-area-inset-bottom));
-    background: var(--wattar-panel);
-  }
-  .student-mobile-bottom-nav a {
-    display: grid;
-    min-width: 0;
-    min-height: 48px;
-    align-content: center;
-    justify-items: center;
-    gap: 3px;
-    border-radius: 8px;
-    padding: 4px 2px;
-    color: var(--wattar-muted);
-    text-align: center;
-    text-decoration: none;
-  }
-  .student-mobile-bottom-nav a > span { font-size: 17px; line-height: 1; }
-  .student-mobile-bottom-nav a > small { font-size: 10px; line-height: 1.25; }
-  .student-mobile-bottom-nav a[aria-current="page"] {
-    background: var(--wattar-rail);
-    color: var(--wattar-green);
-    font-weight: 750;
-  }
-  .student-course-content { padding-bottom: 96px; }
 }
 
 @media (min-width: 851px) {

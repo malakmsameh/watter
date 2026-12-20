@@ -31,11 +31,40 @@
 .student-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 18px; }
 .student-list-card { display: flex; flex-direction: column; gap: 12px; align-items: flex-start; margin: 0; }
 .student-list-card .student-button { margin-top: auto; }
+.quiz-library-card { position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; gap:12px; border-color:var(--wattar-line); box-shadow:0 9px 26px rgb(31 50 39 / 5%); }
+.quiz-library-icon { display:grid; width:48px; height:48px; place-items:center; border-radius:14px; background:var(--wattar-rail); color:var(--wattar-green); font-size:23px; }
+.quiz-library-copy { min-width:0; }
+.quiz-library-copy h2 { margin:0; font-size:19px; }
+.quiz-library-copy small { color:var(--wattar-muted); }
+.quiz-library-card .student-facts,.quiz-library-card > p,.quiz-library-card > .student-button { grid-column:1/-1; width:100%; }
+.quiz-library-card .student-facts { margin:0; }
+.quiz-library-card .student-facts > div { background:var(--wattar-bg); border-color:var(--wattar-line); }
+.learning-progress-section { display:grid; gap:15px; margin:24px 0 32px; }
+.learning-progress-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; }
+.learning-progress-heading h2 { margin:0; color:var(--wattar-text); font-size:clamp(22px,3vw,30px); }
+.learning-progress-heading > a { color:var(--wattar-green); font-weight:700; text-decoration:none; white-space:nowrap; }
+.learning-progress-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:12px; }
+.learning-progress-card { display:grid; min-width:0; gap:11px; border:1px solid var(--wattar-line); border-radius:14px; padding:16px; background:var(--wattar-panel); }
+.learning-progress-card-heading { display:flex; align-items:start; justify-content:space-between; gap:12px; }
+.learning-progress-card-heading h3 { margin:0; font-size:16px; overflow-wrap:anywhere; }
+.learning-progress-card-heading strong { color:var(--wattar-green); font-size:16px; }
+.learning-progress-card progress { width:100%; height:10px; accent-color:var(--wattar-green); }
+.learning-progress-card p { margin:0; color:var(--wattar-muted); font-size:12px; }
+.learning-progress-card > a { color:var(--wattar-green); font-size:13px; font-weight:750; text-decoration:none; }
+.learning-progress-error { color:#942b2b; }
 .student-facts { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 20px; }
 .student-facts > div { background: #fff8f3; border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
 .student-facts dt { font-size: 13px; color: var(--muted); }
 .student-facts dd { margin: 6px 0 0; font-weight: 800; font-size: 18px; overflow-wrap: anywhere; }
 .student-instructions .student-facts { grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); }
+.student-quiz-detail { display:grid; gap:12px; border-color:var(--wattar-line); box-shadow:0 12px 32px rgb(30 48 36 / 6%); }
+.student-quiz-detail > .student-kicker { margin:0; }
+.student-quiz-detail h1 { margin:0; color:var(--wattar-text); font-size:clamp(26px,4vw,38px); line-height:1.25; }
+.student-quiz-detail h2 { margin:4px 0 0; font-size:18px; }
+.student-quiz-detail > p { margin:0; color:var(--wattar-muted); }
+.student-quiz-detail .student-facts { margin:4px 0; }
+.student-quiz-detail .quiz-question-count { width:max-content; max-width:100%; border-radius:999px; padding:7px 12px; background:var(--wattar-rail); color:var(--wattar-green); font-weight:750; }
+.student-quiz-detail > .student-button { width:100%; min-height:50px; }
 .student-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 10px 18px; border: 1px solid #dfd1c5; border-radius: 10px; background: white; color: var(--ink); font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; }
 .student-button.primary { background: var(--wattar-lime); color: var(--wattar-text); border-color: var(--wattar-lime); }
 .student-button:hover:not(:disabled) { filter: brightness(.94); }
@@ -60,6 +89,13 @@
 .student-save-status { min-height: 26px; color: #667580; font-size: 14px; }
 .student-progress-value { font-size: 34px; font-family: var(--sans); font-weight: 700; }
 .student-navigator progress { width: 100%; accent-color: var(--terracotta); height: 12px; }
+.student-question { border-color:var(--wattar-line); box-shadow:0 10px 28px rgb(30 48 36 / 5%); }
+.student-question h2 { margin-top:18px; color:var(--wattar-text); font-size:clamp(21px,3vw,29px); line-height:1.55; }
+.student-navigator { position:sticky; top:16px; border-color:var(--wattar-line); }
+.student-navigator h2 { font-size:20px; }
+.student-timer { border-color:var(--wattar-line); background:var(--wattar-panel); }
+.student-answer { border-color:var(--wattar-line); background:var(--wattar-panel); transition:background .16s ease,border-color .16s ease,transform .16s ease; }
+.student-answer:hover { transform:translateY(-1px); }
 .student-question-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
 .student-question-number { min-height: 44px; border: 1px solid #b8c5cc; border-radius: 9px; background: white; color: var(--ink); font: inherit; cursor: pointer; }
 .student-question-number.answered { background: #e3f2e8; color: #235a36; border-color: #9cc8a9; }
@@ -96,31 +132,71 @@
 .student-course-app .student-practice-card { margin:0; border-color:var(--wattar-line); border-radius:14px; background:var(--wattar-panel); color:var(--wattar-text); }
 .student-course-app .student-practice-card h2 { color:var(--wattar-text); }
 .student-course-app .student-practice-card > p,.student-practice-note { color:var(--wattar-muted); }
-.student-practice-tabs { display:flex; flex-wrap:wrap; gap:9px; }
-.student-practice-tabs button { min-height:42px; border:1px solid var(--wattar-line); border-radius:24px; padding:8px 18px; color:var(--wattar-text); background:var(--wattar-panel); font:inherit; cursor:pointer; }
-.student-practice-tabs button.active { border-color:var(--wattar-text); background:var(--wattar-lime); font-weight:700; }
+.student-practice-tabs { display:flex; flex-wrap:wrap; gap:10px; }
+.student-practice-tabs button { display:flex; align-items:center; gap:9px; min-height:50px; border:1px solid var(--wattar-line); border-radius:14px; padding:9px 18px; color:var(--wattar-text); background:var(--wattar-panel); font:inherit; font-weight:650; cursor:pointer; transition:transform .18s ease,background .18s ease,border-color .18s ease; }
+.student-practice-tabs button:hover { transform:translateY(-2px); border-color:var(--wattar-green); }
+.student-practice-tabs button.active { border-color:var(--wattar-green); background:var(--wattar-lime); font-weight:800; box-shadow:0 5px 14px #c8ee5629; }
+.student-practice-tabs svg { width:25px; height:25px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+.student-practice-tabs svg .instrument-icon-black-keys { fill:currentColor; stroke:none; }
 .student-practice-note { margin:0; font-size:12px; }
-.student-practice-page .instrument { min-width:0; margin:14px 0 0; padding:16px; border:1px solid var(--wattar-line); border-radius:14px; background:var(--wattar-bg); }
+.student-practice-page .instrument { min-width:0; margin:14px 0 0; padding:clamp(14px,3vw,24px); border:1px solid var(--wattar-line); border-radius:18px; background:var(--wattar-bg); }
 .student-practice-page .instrument .tools { display:flex; align-items:center; flex-wrap:wrap; gap:12px 18px; margin-bottom:16px; }
 .student-practice-page .instrument .tools label { display:flex; align-items:center; gap:8px; }
 .student-practice-page .instrument select,.student-practice-page .instrument .tools button { min-height:40px; max-width:100%; padding:7px 10px; border:1px solid var(--wattar-line); border-radius:9px; background:var(--wattar-panel); color:var(--wattar-text); font:inherit; }
 .student-practice-page .instrument .tools button { cursor:pointer; }
 .student-practice-page .instrument .tools input[type="range"] { width:110px; accent-color:var(--wattar-green); }
-.student-practice-page .instrument .keys { width:100%; overflow-x:auto; padding:4px 0 10px; }
-.student-practice-page .instrument .ReactPiano__Keyboard { min-width:480px; height:190px; }
+.student-practice-page .instrument-piano { border:1px solid #786247; background:linear-gradient(145deg,#382719,#1e160f 70%); box-shadow:inset 0 1px #b38b5a55,0 14px 30px #0003; }
+.student-practice-page .instrument-piano .tools { align-items:center; }
+.student-practice-page .instrument-piano .tools > strong { color:#f2dfbd; font-size:17px; letter-spacing:.02em; }
+.student-practice-page .instrument-piano .tools label { color:#e9d6b3; }
+.student-practice-page .instrument-piano select { background:#241a12; border-color:#806545; color:#fff4df; }
+.student-practice-page .instrument-piano input[type="range"] { accent-color:#d9ae69; }
+.student-practice-page .instrument .keys { width:min(100%,800px); height:clamp(180px,20vw,240px); min-width:0; margin-inline:auto; overflow:hidden; padding:10px 10px 13px; border:1px solid #75583b; border-radius:13px 13px 18px 18px; background:linear-gradient(180deg,#704a2d,#382316 14%,#1e140d); box-shadow:inset 0 2px 6px #0007,0 6px 0 #120d09; }
+.student-practice-page .instrument .ReactPiano__Keyboard { width:100%; min-width:0; height:100%; }
+.student-practice-page .instrument-piano .ReactPiano__Keyboard,.student-practice-page .instrument-piano .ReactPiano__NoteLabelContainer { direction:ltr; }
+.student-practice-page .instrument .ReactPiano__Key--natural { height:100%; border:1px solid #a99d8a; border-top:0; border-radius:0 0 7px 7px; background:linear-gradient(90deg,#d5cdbd 0,#fffdf6 13%,#f5f0e5 78%,#d2c9b8 100%); box-shadow:inset 0 -7px 0 #a99e8c33,0 3px 0 #8f806b; }
+.student-practice-page .instrument .ReactPiano__Key--accidental { height:62%; border:1px solid #080a09; border-top:0; border-radius:0 0 5px 5px; background:linear-gradient(90deg,#050606,#303431 20%,#171a18 80%,#050606); box-shadow:0 5px 7px #0009,inset 0 -5px 0 #0007; }
+.student-practice-page .instrument .ReactPiano__Key--active { background:linear-gradient(180deg,#c7e76d,#8cae31); }
+.student-practice-page .instrument .ReactPiano__Key--active.ReactPiano__Key--accidental { background:linear-gradient(90deg,#789328,#badc58 35%,#6f8c23); }
+.student-practice-page .instrument .ReactPiano__NoteLabelContainer { padding-bottom:9px; }
+.student-practice-page .instrument .ReactPiano__NoteLabel--natural { color:#59604e; font-size:clamp(9px,1.1vw,12px); font-weight:700; }
+.student-practice-page .instrument .ReactPiano__NoteLabel--accidental { color:#e8ddb9; font-size:clamp(8px,1vw,11px); font-weight:650; }
+.student-practice-page .instrument-piano small { color:#e1ceb0; text-align:center; }
 .student-practice-page .instrument small { display:block; margin-top:12px; color:var(--wattar-muted); line-height:1.6; }
-.student-practice-page .guitar-board-scroll { max-width:100%; overflow-x:auto; padding:8px 0 12px; overscroll-behavior-inline:contain; }
-.student-practice-page .guitar-fretboard { display:grid; min-width:760px; gap:5px; direction:ltr; }
-.student-practice-page .guitar-string-row { display:grid; grid-template-columns:110px repeat(13,minmax(38px,1fr)); align-items:center; gap:3px; min-height:42px; }
-.student-practice-page .guitar-string-row strong { direction:rtl; text-align:start; color:var(--wattar-text); font-size:12px; }
-.student-practice-page .guitar-fret { min-height:34px; padding:3px; border:1px solid var(--wattar-line); border-radius:7px; background:var(--wattar-panel); color:var(--wattar-text); font-size:12px; cursor:pointer; touch-action:manipulation; }
+.student-practice-page .instrument-guitar .tools label { color:var(--wattar-muted); }
+.student-practice-page .guitar-board-scroll { max-width:100%; overflow-x:auto; padding:12px 10px 16px; border:1px solid #77583a; border-radius:18px; background:radial-gradient(ellipse at 50% 0,#815738 0,#3b2115 67%,#24150f 100%); box-shadow:inset 0 2px 9px #0009,0 10px 22px #0003; overscroll-behavior-inline:contain; direction:ltr; scrollbar-color:#98724b #24150f; }
+.student-practice-page .guitar-fretboard { display:grid; min-width:890px; gap:0; padding:5px; border:7px solid #2a170f; border-radius:12px; direction:ltr; background:repeating-linear-gradient(174deg,#59341f 0,#59341f 18px,#633b24 19px,#633b24 37px); box-shadow:inset 0 0 18px #120b07,0 4px 8px #0008; }
+.student-practice-page .guitar-string-row { display:grid; grid-template-columns:82px repeat(13,minmax(0,1fr)); align-items:stretch; gap:0; min-height:54px; }
+.student-practice-page .guitar-string-row strong { position:sticky; left:0; z-index:3; display:grid; place-items:center; direction:rtl; color:#f0d8aa; font-size:12px; background:linear-gradient(90deg,#322018,#49301e); border-right:5px solid #d7c8a5; text-align:center; }
+.student-practice-page .guitar-fret { position:relative; min-width:0; min-height:54px; padding:3px; overflow:hidden; border:0; border-right:1px solid #d5c6a333; border-bottom:1px solid #d8b38a1f; border-radius:0; background:linear-gradient(180deg,#20191233,#593b2533); color:#ead7b7; font-size:10px; cursor:pointer; touch-action:manipulation; }
+.student-practice-page .guitar-string-row:last-child .guitar-fret { border-bottom:0; }
+.student-practice-page .guitar-fret[data-fret="0"] { border-right:4px solid #d5c6a5; }
+.student-practice-page .guitar-fret::before { position:absolute; z-index:1; top:50%; right:0; left:0; height:var(--string-height,2px); content:""; transform:translateY(-50%); background:linear-gradient(180deg,#e3d7bd,#776f60 48%,#f4e9d2); box-shadow:0 1px 2px #090807; pointer-events:none; }
+.student-practice-page .guitar-string-row[data-string="5"] .guitar-fret::before { --string-height:4px; }
+.student-practice-page .guitar-string-row[data-string="4"] .guitar-fret::before { --string-height:3px; }
+.student-practice-page .guitar-string-row[data-string="3"] .guitar-fret::before { --string-height:2.5px; }
+.student-practice-page .guitar-fret[data-inlay="true"]::after { position:absolute; top:50%; left:50%; width:11px; height:11px; content:""; transform:translate(-50%,-50%); border-radius:50%; background:radial-gradient(circle at 35% 30%,#f2e4cb,#b5a17d 70%,#76644b); box-shadow:0 1px 3px #160d09; }
+.student-practice-page .guitar-fret[data-fret="12"]::after { width:7px; height:7px; box-shadow:0 -11px 0 -1px #d8c7a5,0 11px 0 -1px #d8c7a5,0 1px 3px #160d09; }
+.student-practice-page .guitar-fret-label { position:relative; z-index:2; display:inline-grid; min-width:22px; min-height:22px; place-items:center; border-radius:50%; opacity:.62; background:#25180f80; }
+.student-practice-page .guitar-fret[data-fret="0"] .guitar-fret-label,.student-practice-page .guitar-fret.is-chord-tone .guitar-fret-label { opacity:1; }
 .student-practice-page .guitar-fret:hover,.student-practice-page .guitar-fret:focus-visible { outline:2px solid var(--wattar-green); outline-offset:1px; }
-.student-practice-page .guitar-fret.is-chord-tone { border-color:var(--wattar-green); background:var(--wattar-lime); font-weight:800; }
+.student-practice-page .guitar-fret.is-chord-tone { z-index:2; background:transparent; color:var(--wattar-text); font-weight:800; }
+.student-practice-page .guitar-fret.is-chord-tone .guitar-fret-label { min-width:30px; min-height:30px; border:2px solid #fff5bd; border-radius:50%; background:radial-gradient(circle at 35% 30%,#f1fe9c,#c7e850 58%,#6b8c24); color:#18211c; box-shadow:0 0 13px #c9ef684f; }
 .student-practice-page .guitar-last-note { margin:8px 0; color:var(--wattar-green); }
-.student-practice-page .pads { display:grid; grid-template-columns:repeat(auto-fit,minmax(90px,1fr)); gap:10px; }
-.student-practice-page .pads button { display:grid; min-height:100px; place-items:center; gap:7px; border:1px solid var(--wattar-line); border-radius:12px; background:var(--wattar-panel); color:var(--wattar-text); font:inherit; cursor:pointer; touch-action:manipulation; }
-.student-practice-page .pads button b { color:var(--wattar-green); }
-.student-practice-page .pads button:active { transform:translateY(2px); background:var(--wattar-lime); }
+.student-practice-page .instrument-drums .pads { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-template-areas:". hi-hat tom tom" "snare-left snare-right snare-right ." ". kick kick ."; align-items:center; gap:clamp(6px,2vw,18px); max-width:680px; margin:24px auto 18px; padding:20px clamp(8px,3vw,28px); border:1px solid #394443; border-radius:20px; background:radial-gradient(ellipse at 50% 5%,#202b29,#101615 72%); box-shadow:inset 0 2px 16px #0009; }
+.student-practice-page .drum-pad { position:relative; display:grid; min-width:0; min-height:108px; place-content:center; justify-items:center; gap:5px; overflow:hidden; border:5px solid #76817c; border-radius:50%; background:radial-gradient(circle at 38% 28%,#e4e0d4 0,#b8b7ac 46%,#656e6d 75%,#333b3b 100%); color:#17201e; font:inherit; font-weight:700; cursor:pointer; touch-action:manipulation; box-shadow:inset 0 0 0 3px #ffffff29,0 8px 0 #101313,0 13px 18px #0007; transition:transform .12s ease,filter .12s ease; }
+.student-practice-page .drum-pad::before { position:absolute; inset:8px; border:1px solid #ffffff5c; border-radius:50%; content:""; pointer-events:none; }
+.student-practice-page .drum-pad b { display:grid; width:28px; height:28px; place-items:center; border-radius:50%; background:#17201e; color:#e3f878; font-size:13px; box-shadow:0 2px 4px #0005; }
+.student-practice-page .drum-pad span { position:relative; z-index:1; max-width:100%; padding-inline:4px; color:#18211f; font-size:clamp(10px,2.5vw,14px); text-align:center; }
+.student-practice-page .drum-pad[data-drum="kick"] { grid-area:kick; justify-self:center; width:min(100%,220px); min-height:132px; border-width:7px; border-radius:48% 48% 38% 38%; background:radial-gradient(ellipse at 38% 26%,#e4e2d8,#a9aaa2 46%,#646d6b 76%,#303737); }
+.student-practice-page .drum-pad[data-drum="snare-left"] { grid-area:snare-left; }
+.student-practice-page .drum-pad[data-drum="snare-right"] { grid-area:snare-right; }
+.student-practice-page .drum-pad[data-drum="tom"] { grid-area:tom; width:78%; justify-self:start; border-color:#a17652; background:radial-gradient(circle at 40% 28%,#e1bc87,#a46c40 52%,#60371f 80%,#322018); color:#fff2dd; }
+.student-practice-page .drum-pad[data-drum="tom"] span { color:#fff2dd; }
+.student-practice-page .drum-pad[data-drum="hi-hat"] { grid-area:hi-hat; width:76%; justify-self:end; min-height:82px; border-width:4px; border-color:#b39457; background:radial-gradient(ellipse at 38% 25%,#fff1b1,#d1ad5e 48%,#907035 78%,#4d3c1d); }
+.student-practice-page .drum-pad:hover { filter:brightness(1.12); transform:translateY(-2px); }
+.student-practice-page .drum-pad:active { transform:translateY(4px); box-shadow:inset 0 0 0 4px #dffb65,0 3px 0 #101313,0 7px 10px #0007; }
+.student-practice-page .drum-pad:focus-visible,.student-practice-page .student-practice-tabs button:focus-visible { outline:3px solid var(--wattar-lime); outline-offset:3px; }
 @media (max-width: 760px) {
   .student-header { padding: 14px 18px; gap: 12px; }
   .student-header nav { order: 3; width: 100%; gap: 16px; }
@@ -128,9 +204,17 @@
   .student-account > span { display: none; }
   .student-content { width: calc(100% - 28px); padding-top: 24px; }
   .student-test-layout { grid-template-columns: 1fr; gap: 0; }
+  .student-navigator { position:static; }
   .student-card { margin-block: 12px; }
   .student-login-language { position: relative; top: 0; inset-inline-end: 0; padding: 8px 14px; background: white; display: flex; justify-content: flex-end; }
   .student-practice-page .instrument { padding:12px; }
-  .student-practice-page .instrument .ReactPiano__Keyboard { min-width:440px; }
-  .student-practice-page .guitar-string-row { grid-template-columns:100px repeat(13,38px); }
+  .student-practice-page .instrument .ReactPiano__Keyboard { min-width:0; }
+  .student-practice-page .guitar-string-row { grid-template-columns:72px repeat(13,minmax(0,1fr)); }
+  .student-practice-page .guitar-fretboard { min-width:800px; }
+  .student-practice-page .guitar-string-row { min-height:48px; }
+  .student-practice-page .guitar-fret { min-height:48px; }
+  .student-practice-page .instrument-drums .pads { gap:7px; padding:14px 8px; }
+  .student-practice-page .drum-pad { min-height:76px; border-width:3px; }
+  .student-practice-page .drum-pad[data-drum="kick"] { min-height:98px; }
+  .student-practice-page .drum-pad[data-drum="hi-hat"] { min-height:62px; }
 }

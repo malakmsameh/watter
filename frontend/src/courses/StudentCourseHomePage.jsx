@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { apiData, apiRequest } from '../api/client'
 import StudentCourseLayout from './StudentCourseLayout'
 import HomeDiscovery from './HomeDiscovery'
+import LearningProgress from '../student/components/LearningProgress'
 
 export default function StudentCourseHomePage() {
   const { t } = useTranslation()
@@ -55,6 +56,7 @@ export default function StudentCourseHomePage() {
         <p>{t('studentHomeDescription')}</p>
         <a className="primary-link" href="/courses">{t('exploreCourses')} ↗</a>
       </header>
+      <LearningProgress />
       <HomeDiscovery />
     </StudentCourseLayout>
   )
